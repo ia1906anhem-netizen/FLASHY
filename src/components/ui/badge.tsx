@@ -10,7 +10,7 @@ const badgeVariants = cva(
         default:
           'border-transparent bg-primary text-primary-foreground hover:bg-primary/80',
         secondary:
-          'border-transparent bg-secondary/10 text-secondary hover:bg-secondary/20',
+          'border-transparent bg-rose-50 text-rose-700 hover:bg-rose-100',
         destructive:
           'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80',
         outline: 'text-foreground',
@@ -23,7 +23,7 @@ const badgeVariants = cva(
         brand:
           'border-transparent bg-brand text-white',
         verified:
-          'border-transparent bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300',
+          'border-transparent bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200',
       },
     },
     defaultVariants: {

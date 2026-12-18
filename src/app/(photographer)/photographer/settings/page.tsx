@@ -79,7 +79,7 @@ export default function PhotographerSettingsPage() {
           </div>
 
           <div className="space-y-4">
-            <div className="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200">
               <div>
                 <p className="text-sm font-medium text-slate-900">Tự động nhận lịch (Instant Booking)</p>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -147,7 +147,7 @@ export default function PhotographerSettingsPage() {
             </Badge>
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1.5">Ngân hàng thụ hưởng</label>
               <select

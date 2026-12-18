@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import {
   Calendar,
   Clock,
@@ -42,6 +43,15 @@ import {
   PlatformVoucher,
 } from '@/lib/utils/vouchers'
 
+const MapPicker = dynamic(() => import('@/components/shared/MapPicker'), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[320px] rounded-2xl border border-slate-200 bg-slate-100 flex items-center justify-center text-xs text-slate-600">
+      Đang tải bản đồ OpenStreetMap...
+    </div>
+  ),
+})
+
 interface BookingModalProps {
   isOpen: boolean
   onClose: () => void
@@ -70,6 +80,8 @@ export function BookingModal({
   const [shootingDate, setShootingDate] = useState<string>('')
   const [shootingTime, setShootingTime] = useState<string>('09:00')
   const [locationName, setLocationName] = useState<string>('')
+  const [showMapPicker, setShowMapPicker] = useState<boolean>(false)
+  const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null)
   const [customerName, setCustomerName] = useState<string>('')
   const [customerPhone, setCustomerPhone] = useState<string>('')
   const [conceptNotes, setConceptNotes] = useState<string>('')
@@ -321,7 +333,7 @@ export function BookingModal({
               </h3>
               <p className="text-xs text-slate-500 mt-1">
                 Mã đơn: <strong className="text-slate-900 font-mono">{createdBookingNumber}</strong> • Gói:{' '}
-                <strong className="text-violet-600">{selectedPkg.name}</strong>
+                <strong className="text-rose-600">{selectedPkg.name}</strong>
               </p>
             </div>
 
@@ -340,7 +352,7 @@ export function BookingModal({
               </p>
               <p className="flex justify-between">
                 <span className="text-slate-500">Bảo vệ Escrow:</span>
-                <span className="text-violet-600 font-semibold">Giữ tiền an toàn 48h</span>
+                <span className="text-rose-600 font-semibold">Giữ tiền an toàn 48h</span>
               </p>
             </div>
 
@@ -369,8 +381,8 @@ export function BookingModal({
             {/* Header */}
             <div className="p-6 pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[11px] font-bold text-violet-600 uppercase tracking-wider bg-violet-50 px-2.5 py-0.5 rounded-full">
-                  Chuẩn CP3 FLASHY
+                <span className="text-[11px] font-bold text-rose-600 uppercase tracking-wider bg-rose-50 px-2.5 py-0.5 rounded-full">
+                  Chuẩn FLASHY
                 </span>
                 <span className="text-slate-400">•</span>
                 <span className="text-xs text-slate-500 font-medium">Bảo hiểm Escrow 48h</span>
@@ -387,19 +399,19 @@ export function BookingModal({
 
             {/* Re-book Anti-Circumvention Banner */}
             {isRebook && (
-              <div className="mx-6 mt-4 p-3.5 rounded-2xl bg-gradient-to-r from-violet-600 via-indigo-600 to-purple-600 text-white flex items-center justify-between gap-3 shadow-md">
+              <div className="mx-6 mt-4 p-3.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between gap-3 shadow-md">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
                     <RotateCcw className="w-4 h-4 text-white" />
                   </div>
                   <div>
                     <p className="text-xs font-black">Đặt lại Nhiếp ảnh gia yêu thích</p>
-                    <p className="text-[10px] text-violet-100">
+                    <p className="text-[10px] text-rose-100">
                       Giao dịch an toàn qua sàn: Thợ được tự động giảm phí sàn từ 15% xuống 10% (hoặc 8% Top Rated), quyền lợi Escrow bảo vệ bạn 100%!
                     </p>
                   </div>
                 </div>
-                <span className="text-[10px] font-bold bg-white text-violet-800 px-2.5 py-1 rounded-full whitespace-nowrap shadow-xs">
+                <span className="text-[10px] font-bold bg-white text-rose-800 px-2.5 py-1 rounded-full whitespace-nowrap shadow-xs">
                   🎉 Giảm phí thợ 10%
                 </span>
               </div>
@@ -422,17 +434,17 @@ export function BookingModal({
                         onClick={() => setSelectedPkg(pkg)}
                         className={`p-3 rounded-2xl border text-left transition-all ${
                           isCurrent
-                            ? 'border-violet-600 bg-violet-50/70 shadow-sm ring-2 ring-violet-500/10'
+                            ? 'border-rose-600 bg-rose-50/70 shadow-sm ring-2 ring-rose-500/10'
                             : 'border-slate-200 bg-white hover:border-slate-300'
                         }`}
                       >
-                        <span className="text-[10px] font-bold text-violet-600 uppercase tracking-wider block">
+                        <span className="text-[11px] font-bold text-rose-600 uppercase tracking-wider block">
                           Gói {pkg.sort_order}
                         </span>
                         <p className="text-xs font-black text-slate-900 mt-0.5 truncate">
                           {pkg.name.replace('FLASHY ', '')}
                         </p>
-                        <p className="text-[11px] font-black text-violet-700 mt-1">
+                        <p className="text-xs font-black text-rose-700 mt-1">
                           {formatVND(pkg.base_price)}
                         </p>
                       </button>
@@ -442,21 +454,21 @@ export function BookingModal({
               </div>
 
               {/* 2. CP3 Full Information Breakdown Card */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-violet-50/60 via-slate-50 to-white border border-violet-100 space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-violet-100/60">
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-rose-50/60 via-slate-50 to-white border border-rose-100 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-rose-100/60">
                   <div>
                     <h4 className="font-black text-slate-900 text-sm">
                       Chi tiết {selectedPkg.name}
                     </h4>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-600">
                       {selectedPkg.description}
                     </p>
                   </div>
                   <div className="text-right flex-shrink-0">
-                    <span className="text-xl font-black text-violet-700 block">
+                    <span className="text-xl font-black text-rose-700 block">
                       {formatVND(selectedPkg.base_price)}
                     </span>
-                    <span className="text-[10px] font-semibold text-emerald-600">
+                    <span className="text-[11px] font-semibold text-emerald-700">
                       Cọc 30%: {formatVND(depositAmount)}
                     </span>
                   </div>
@@ -465,36 +477,36 @@ export function BookingModal({
                 {/* 6 Key Spec Rows */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div className="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-100">
-                    <Camera className="w-3.5 h-3.5 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <Camera className="w-3.5 h-3.5 text-rose-600 mt-0.5 flex-shrink-0" />
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      <span className="text-[11px] uppercase font-bold text-slate-600 block">
                         Thiết bị:
                       </span>
-                      <span className="font-semibold text-slate-800 text-[11px]">
+                      <span className="font-semibold text-slate-800 text-xs">
                         {selectedPkg.equipment}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-100">
-                    <Clock className="w-3.5 h-3.5 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <Clock className="w-3.5 h-3.5 text-rose-600 mt-0.5 flex-shrink-0" />
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      <span className="text-[11px] uppercase font-bold text-slate-600 block">
                         Thời lượng:
                       </span>
-                      <span className="font-semibold text-slate-800 text-[11px]">
+                      <span className="font-semibold text-slate-800 text-xs">
                         {selectedPkg.duration_text || `${selectedPkg.duration_minutes} phút`}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-100">
-                    <Layers className="w-3.5 h-3.5 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <Layers className="w-3.5 h-3.5 text-rose-600 mt-0.5 flex-shrink-0" />
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      <span className="text-[11px] uppercase font-bold text-slate-600 block">
                         Sản phẩm bàn giao:
                       </span>
-                      <span className="font-semibold text-slate-800 text-[11px]">
+                      <span className="font-semibold text-slate-800 text-xs">
                         {selectedPkg.deliverables}
                       </span>
                     </div>
@@ -503,10 +515,10 @@ export function BookingModal({
                   <div className="flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-100">
                     <Calendar className="w-3.5 h-3.5 text-emerald-600 mt-0.5 flex-shrink-0" />
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                      <span className="text-[11px] uppercase font-bold text-slate-600 block">
                         Hạn trả ảnh:
                       </span>
-                      <span className="font-bold text-emerald-700 text-[11px]">
+                      <span className="font-bold text-emerald-700 text-xs">
                         {selectedPkg.delivery_time}
                       </span>
                     </div>
@@ -515,10 +527,10 @@ export function BookingModal({
                   <div className="sm:col-span-2 flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-100">
                     <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 mt-0.5 flex-shrink-0" />
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-amber-700 block">
+                      <span className="text-[11px] uppercase font-bold text-amber-700 block">
                         Dịch vụ bao gồm:
                       </span>
-                      <span className="text-slate-700 text-[11px]">
+                      <span className="text-slate-700 text-xs">
                         {selectedPkg.service_includes}
                       </span>
                     </div>
@@ -527,10 +539,10 @@ export function BookingModal({
                   <div className="sm:col-span-2 flex items-start gap-2 p-2 rounded-xl bg-white border border-slate-100">
                     <UserCheck className="w-3.5 h-3.5 text-indigo-600 mt-0.5 flex-shrink-0" />
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-indigo-600 block">
+                      <span className="text-[11px] uppercase font-bold text-indigo-600 block">
                         Phân khúc thợ:
                       </span>
-                      <span className="text-slate-800 font-semibold text-[11px]">
+                      <span className="text-slate-800 font-semibold text-xs">
                         {selectedPkg.photographer_tier}
                       </span>
                     </div>
@@ -565,7 +577,7 @@ export function BookingModal({
                     <select
                       value={shootingTime}
                       onChange={(e) => setShootingTime(e.target.value)}
-                      className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-violet-500"
+                      className="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-rose-500"
                     >
                       <option value="07:30">07:30 sáng (Ánh sáng vàng sớm)</option>
                       <option value="09:00">09:00 sáng (Ánh sáng trong trẻo)</option>
@@ -594,26 +606,47 @@ export function BookingModal({
                         key={hot}
                         type="button"
                         onClick={() => setLocationName(hot)}
-                        className="text-[11px] bg-slate-100 hover:bg-violet-100 hover:text-violet-700 px-2.5 py-0.5 rounded-full text-slate-600 transition-colors"
+                        className="text-[11px] bg-slate-100 hover:bg-rose-100 hover:text-rose-700 px-2.5 py-0.5 rounded-full text-slate-600 transition-colors"
                       >
                         {hot}
                       </button>
                     ))}
+                    <button
+                      type="button"
+                      onClick={() => setShowMapPicker((v) => !v)}
+                      className="text-[11px] bg-slate-900 hover:bg-slate-800 px-2.5 py-0.5 rounded-full text-white font-semibold transition-colors inline-flex items-center gap-1"
+                    >
+                      <MapPin className="w-3 h-3" />
+                      {showMapPicker ? 'Ẩn bản đồ' : 'Chọn trên bản đồ'}
+                    </button>
                   </div>
+
+                  {showMapPicker && (
+                    <div className="mt-3">
+                      <MapPicker
+                        value={pickedCoords ? { ...pickedCoords, address: locationName } : undefined}
+                        onChange={(loc) => {
+                          setLocationName(loc.address)
+                          setPickedCoords({ lat: loc.lat, lng: loc.lng })
+                        }}
+                        heightClassName="h-[320px]"
+                      />
+                    </div>
+                  )}
 
                   {/* Di chuyển ngoài bán kính tiêu chuẩn (>8km) */}
                   <div className={`mt-3 p-3.5 rounded-2xl border transition-all ${
-                    hasExtraDistance || extraDistanceKm > 0 ? 'border-violet-600 bg-violet-50/40' : 'border-slate-200 bg-slate-50/60'
+                    hasExtraDistance || extraDistanceKm > 0 ? 'border-rose-600 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60'
                   }`}>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <Car className="w-4 h-4 text-violet-600" />
+                        <Car className="w-4 h-4 text-rose-600" />
                         <div>
                           <p className="text-xs font-bold text-slate-800">
                             Phụ thu di chuyển ngoài bán kính tiêu chuẩn (&gt;8km)
                           </p>
                           <p className="text-[10px] text-slate-500">
-                            Đơn giá: <strong className="text-violet-700">15.000 VNĐ / km</strong> (Miễn phí 8km đầu)
+                            Đơn giá: <strong className="text-rose-700">15.000 VNĐ / km</strong> (Miễn phí 8km đầu)
                           </p>
                         </div>
                       </div>
@@ -625,7 +658,7 @@ export function BookingModal({
                           if (!e.target.checked) setExtraDistanceKm(0)
                           else if (extraDistanceKm === 0) setExtraDistanceKm(5)
                         }}
-                        className="rounded text-violet-600 focus:ring-violet-500 w-4 h-4"
+                        className="rounded text-rose-600 focus:ring-rose-500 w-4 h-4"
                       />
                     </div>
 
@@ -668,7 +701,7 @@ export function BookingModal({
                           >
                             <Plus className="w-3 h-3" />
                           </button>
-                          <span className="text-[11px] font-bold text-violet-700 ml-1">
+                          <span className="text-[11px] font-bold text-rose-700 ml-1">
                             +{formatVND(travelFee)}
                           </span>
                         </div>
@@ -681,13 +714,13 @@ export function BookingModal({
               {/* 3. Dịch vụ mua thêm (Add-ons) & Thuê Studio */}
               <div className="space-y-3 pt-2 border-t border-slate-100">
                   <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-violet-600" />
+                    <Sparkles className="w-3.5 h-3.5 text-rose-600" />
                     3. Dịch vụ mua thêm & Tiện ích Studio
                   </h4>
 
                   {/* Thuê Studio cơ bản */}
                   <div className={`p-3 rounded-2xl border transition-all ${
-                    isStudioRental ? 'border-violet-600 bg-violet-50/50' : 'border-slate-200 bg-slate-50/40'
+                    isStudioRental ? 'border-rose-600 bg-rose-50/50' : 'border-slate-200 bg-slate-50/40'
                   }`}>
                     <div className="flex items-start justify-between">
                       <label className="flex items-start gap-2.5 cursor-pointer">
@@ -698,11 +731,11 @@ export function BookingModal({
                             setIsStudioRental(e.target.checked)
                             if (e.target.checked && studioHours === 0) setStudioHours(1)
                           }}
-                          className="mt-0.5 rounded text-violet-600 focus:ring-violet-500 w-4 h-4"
+                          className="mt-0.5 rounded text-rose-600 focus:ring-rose-500 w-4 h-4"
                         />
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-violet-600" />
+                            <Building2 className="w-3.5 h-3.5 text-rose-600" />
                             <p className="text-xs font-bold text-slate-900">
                               Cần hỗ trợ thuê Studio (+150.000 VNĐ/giờ)
                             </p>
@@ -712,13 +745,13 @@ export function BookingModal({
                           </p>
                         </div>
                       </label>
-                      <span className="text-xs font-black text-violet-700 whitespace-nowrap ml-2">
+                      <span className="text-xs font-black text-rose-700 whitespace-nowrap ml-2">
                         {isStudioRental ? `+${formatVND(studioFee)}` : '+150.000đ/h'}
                       </span>
                     </div>
 
                     {isStudioRental && (
-                      <div className="mt-2 pt-2 border-t border-violet-100 flex items-center justify-between text-xs">
+                      <div className="mt-2 pt-2 border-t border-rose-100 flex items-center justify-between text-xs">
                         <span className="text-[11px] font-semibold text-slate-700">Số giờ thuê:</span>
                         <div className="flex items-center gap-1.5">
                           <button
@@ -757,7 +790,7 @@ export function BookingModal({
                           onClick={() => toggleAddon(addon.id)}
                           className={`p-2.5 rounded-xl border cursor-pointer flex items-center justify-between transition-all ${
                             isChecked
-                              ? 'border-violet-600 bg-violet-50/60 shadow-sm'
+                              ? 'border-rose-600 bg-rose-50/60 shadow-sm'
                               : 'border-slate-200 hover:border-slate-300 bg-white'
                           }`}
                         >
@@ -766,16 +799,16 @@ export function BookingModal({
                               type="checkbox"
                               checked={isChecked}
                               onChange={() => {}}
-                              className="rounded text-violet-600 focus:ring-violet-500 w-3.5 h-3.5 pointer-events-none"
+                              className="rounded text-rose-600 focus:ring-rose-500 w-3.5 h-3.5 pointer-events-none"
                             />
-                            <Icon className="w-3.5 h-3.5 text-violet-600 flex-shrink-0" />
+                            <Icon className="w-3.5 h-3.5 text-rose-600 flex-shrink-0" />
                             <div>
                               <p className="font-bold text-slate-800 text-[11px] leading-snug">
                                 {addon.name}
                               </p>
                             </div>
                           </div>
-                          <span className="font-bold text-violet-700 text-[11px] whitespace-nowrap ml-1">
+                          <span className="font-bold text-rose-700 text-[11px] whitespace-nowrap ml-1">
                             +{formatVND(addon.price)}
                           </span>
                         </div>
@@ -825,13 +858,13 @@ export function BookingModal({
                 </div>
 
                 {/* 5. Mã giảm giá & Tích điểm Voucher FLASHY */}
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-violet-50/70 via-white to-pink-50/50 border border-violet-100 space-y-3">
+                <div className="p-4 rounded-2xl bg-gradient-to-br from-rose-50/70 via-white to-pink-50/50 border border-rose-100 space-y-3">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5 uppercase tracking-wider">
-                      <Ticket className="w-3.5 h-3.5 text-violet-600" />
+                      <Ticket className="w-3.5 h-3.5 text-rose-600" />
                       5. Mã giảm giá / Voucher FLASHY
                     </label>
-                    <span className="text-[10px] font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">
                       Loyalty & Khách Thân Thiết
                     </span>
                   </div>
@@ -875,7 +908,7 @@ export function BookingModal({
                         <Button
                           type="button"
                           onClick={() => handleApplyVoucher()}
-                          className="bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs h-10 px-4 rounded-xl flex-shrink-0"
+                          className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs h-10 px-4 rounded-xl flex-shrink-0"
                         >
                           Áp dụng
                         </Button>
@@ -895,9 +928,9 @@ export function BookingModal({
                             <button
                               type="button"
                               onClick={() => handleApplyVoucher('REBOOK10')}
-                              className="px-2.5 py-1 rounded-lg text-[10px] font-bold border border-violet-300 bg-violet-100 text-violet-800 hover:bg-violet-200 transition-colors flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-lg text-[10px] font-bold border border-rose-300 bg-rose-100 text-rose-800 hover:bg-rose-200 transition-colors flex items-center gap-1"
                             >
-                              <Tag className="w-2.5 h-2.5 text-violet-600" />
+                              <Tag className="w-2.5 h-2.5 text-rose-600" />
                               REBOOK10 (Giảm 10% khách đặt lại)
                             </button>
                           )}
@@ -927,7 +960,7 @@ export function BookingModal({
                     <span className="font-bold text-slate-800 text-xs uppercase tracking-wider">
                       Hóa Đơn Đặt Lịch & Minh Bạch Dòng Tiền
                     </span>
-                    <span className="text-[10px] font-bold text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">
                       Chuẩn Marketplace
                     </span>
                   </div>
@@ -962,7 +995,7 @@ export function BookingModal({
                     )}
 
                     {/* Gross Service Value */}
-                    <div className="flex justify-between text-[11px] font-bold text-violet-800 bg-violet-50/80 p-2 rounded-xl border border-violet-100">
+                    <div className="flex justify-between text-[11px] font-bold text-rose-800 bg-rose-50/80 p-2 rounded-xl border border-rose-100">
                       <span>Tổng tiền dịch vụ (Gross Service Value):</span>
                       <span>{formatVND(packagePrice + addonsItemsTotal)}</span>
                     </div>
@@ -977,7 +1010,7 @@ export function BookingModal({
                                 • Phụ thu di chuyển ngoài bán kính tiêu chuẩn (&gt;8km):
                               </span>
                               <div className="group relative inline-block">
-                                <span className="text-violet-600 cursor-pointer font-bold text-[11px]">ⓘ</span>
+                                <span className="text-rose-600 cursor-pointer font-bold text-[11px]">ⓘ</span>
                                 <div className="opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity absolute bottom-full left-1/2 -translate-x-1/2 mb-1 w-60 p-2 bg-slate-900 text-white text-[10px] rounded shadow-lg z-30 leading-snug">
                                   Miễn phí 8km đầu tiên, phụ thu 15.000đ/km để hỗ trợ thợ di chuyển
                                   <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-900" />
@@ -987,7 +1020,7 @@ export function BookingModal({
                             <span className="text-[10px] text-slate-500 block">
                               {extraDistanceKm} km vượt chuẩn × 15.000 VNĐ/km (Thợ nhận 100%)
                             </span>
-                            <div className="text-[10px] text-violet-700 bg-violet-100/60 rounded px-1.5 py-0.5 mt-0.5 inline-block">
+                            <div className="text-[10px] text-rose-700 bg-rose-100/60 rounded px-1.5 py-0.5 mt-0.5 inline-block">
                               Miễn phí 8km đầu tiên, phụ thu 15.000đ/km để hỗ trợ thợ di chuyển
                             </div>
                           </div>
@@ -1037,7 +1070,7 @@ export function BookingModal({
                             : '(Giá gói + Add-ons) + Phụ thu di chuyển'}
                         </span>
                       </div>
-                      <span className="text-violet-700 font-black text-base">{formatVND(totalAmount)}</span>
+                      <span className="text-rose-700 font-black text-base">{formatVND(totalAmount)}</span>
                     </div>
 
                     {/* Tiền cọc 30% */}
@@ -1054,9 +1087,9 @@ export function BookingModal({
                 </div>
 
                 {/* Escrow Assurance Banner */}
-                <div className="p-3.5 rounded-2xl bg-violet-50 border border-violet-200/80 flex items-center gap-3">
-                  <ShieldCheck className="w-5 h-5 text-violet-600 flex-shrink-0" />
-                  <p className="text-[11px] text-violet-900 leading-relaxed font-medium">
+                <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 flex items-center gap-3">
+                  <ShieldCheck className="w-5 h-5 text-rose-600 flex-shrink-0" />
+                  <p className="text-[11px] text-rose-900 leading-relaxed font-medium">
                     <strong>Cam kết an toàn 100%:</strong> Số tiền cọc {formatVND(depositAmount)} được giữ trong hệ thống Escrow FLASHY và chỉ thanh toán cho thợ sau khi bạn đã nhận ảnh và duyệt hài lòng trong 48 giờ.
                   </p>
                 </div>
@@ -1065,15 +1098,15 @@ export function BookingModal({
               {/* Footer */}
             <div className="p-6 pt-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-4">
               <div>
-                <span className="text-[11px] text-slate-500 block">Tổng thanh toán:</span>
-                <span className="text-xl font-black text-violet-700">
+                <span className="text-xs text-slate-600 block">Tổng thanh toán:</span>
+                <span className="text-xl font-black text-rose-700">
                   {formatVND(totalAmount)}
                 </span>
-                <span className="text-[10px] text-slate-400 block font-medium">
+                <span className="text-[11px] text-slate-600 block font-medium">
                   (Cọc trước 30%: {formatVND(depositAmount)})
                 </span>
                 {discountAmount > 0 && (
-                  <span className="text-[10px] text-emerald-600 font-bold block mt-0.5">
+                  <span className="text-[11px] text-emerald-700 font-bold block mt-0.5">
                     🎉 Đã giảm {formatVND(discountAmount)} từ voucher {appliedVoucher?.code}
                   </span>
                 )}

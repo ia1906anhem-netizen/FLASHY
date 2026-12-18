@@ -138,7 +138,7 @@ export default function AdminSponsoredPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Chiến dịch Tài trợ (Sponsored Listings)</h1>
-          <p className="text-slate-500 text-sm mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Quản trị vị trí nổi bật và huy hiệu Được tài trợ minh bạch trên trang khám phá (Thời gian thực)
           </p>
         </div>
@@ -155,30 +155,30 @@ export default function AdminSponsoredPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Lượt hiển thị (Impressions)</p>
+            <p className="text-xs text-slate-600 font-medium">Lượt hiển thị (Impressions)</p>
             <p className="text-2xl font-bold text-slate-900 mt-1">{totalImpressions.toLocaleString()}</p>
-            <span className="text-[11px] text-emerald-600 font-medium">Số lượt hiển thị thực</span>
+            <span className="text-xs text-emerald-700 font-medium">Số lượt hiển thị thực</span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Lượt nhấn (Clicks)</p>
-            <p className="text-2xl font-bold text-violet-600 mt-1">{totalClicks.toLocaleString()}</p>
-            <span className="text-[11px] text-slate-500">CTR trung bình: {ctrRate}</span>
+            <p className="text-xs text-slate-600 font-medium">Lượt nhấn (Clicks)</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{totalClicks.toLocaleString()}</p>
+            <span className="text-xs text-slate-600">CTR trung bình: {ctrRate}</span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Đơn đặt thành công (Conversions)</p>
-            <p className="text-2xl font-bold text-emerald-600 mt-1">{totalConversions} đơn</p>
-            <span className="text-[11px] text-slate-500">Chuyển đổi thực tế</span>
+            <p className="text-xs text-slate-600 font-medium">Đơn đặt thành công (Conversions)</p>
+            <p className="text-2xl font-bold text-emerald-700 mt-1">{totalConversions} đơn</p>
+            <span className="text-xs text-slate-600">Chuyển đổi thực tế</span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Doanh thu quảng cáo sàn</p>
-            <p className="text-2xl font-bold text-amber-600 mt-1">{formatVND(totalSpent)}</p>
-            <span className="text-[11px] text-slate-500">Từ ngân sách tài trợ</span>
+            <p className="text-xs text-slate-600 font-medium">Doanh thu quảng cáo sàn</p>
+            <p className="text-2xl font-bold text-amber-700 mt-1">{formatVND(totalSpent)}</p>
+            <span className="text-xs text-slate-600">Từ ngân sách tài trợ</span>
           </CardContent>
         </Card>
       </div>
@@ -194,12 +194,12 @@ export default function AdminSponsoredPage() {
 
         <div className="overflow-x-auto">
           {campaigns.length === 0 ? (
-            <div className="py-14 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 m-4">
+            <div className="py-14 text-center">
               <div className="w-12 h-12 mx-auto rounded-full bg-violet-100 text-violet-600 flex items-center justify-center mb-3">
                 <Sparkles className="w-6 h-6" />
               </div>
               <p className="text-sm font-bold text-slate-800">Chưa có chiến dịch tài trợ nào (Clean Slate)</p>
-              <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+              <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
                 Nhấn &quot;Tạo chiến dịch tài trợ mới&quot; để thiết lập tài trợ vị trí nổi bật và tiếp cận khách hàng tiềm năng cho thợ ảnh.
               </p>
             </div>

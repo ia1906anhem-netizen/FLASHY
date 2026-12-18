@@ -25,7 +25,7 @@ import { formatVND } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { getStoredBookings, getApprovedProviders, type ApprovedProvider } from '@/lib/data/booking-store'
+import { getBookingsForCurrentCustomer, getApprovedProviders, type ApprovedProvider } from '@/lib/data/booking-store'
 
 function safeDecode(val?: string | null): string {
   if (!val) return ''
@@ -66,7 +66,7 @@ export default function CustomerDashboardPage() {
             const p = JSON.parse(stored)
             if (p.full_name) name = safeDecode(p.full_name)
           }
-        } catch {}
+        } catch { }
       }
 
       setUserName(safeDecode(name || (email ? email.split('@')[0] : 'Khách hàng')))
@@ -78,12 +78,12 @@ export default function CustomerDashboardPage() {
         coinsStored >= 500
           ? 'Thành viên Icon (VIP)'
           : coinsStored >= 200
-          ? 'Thành viên Creator'
-          : 'Tân thủ (Rookie)'
+            ? 'Thành viên Creator'
+            : 'Tân thủ (Rookie)'
       )
 
-      // Real stored bookings (empty on a clean site)
-      const storedBookings = getStoredBookings()
+      // Real user-scoped bookings (empty for new accounts)
+      const storedBookings = getBookingsForCurrentCustomer()
       setActiveBookings(storedBookings)
 
       // Real approved providers from store (no mock data)
@@ -115,10 +115,10 @@ export default function CustomerDashboardPage() {
   return (
     <div className="min-h-screen bg-slate-50 py-8">
       <div className="container mx-auto px-4 max-w-7xl">
-        
+
         {/* Welcome Banner & Loyalty Card */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8 items-stretch w-full">
-          
+
           {/* Greeting card - takes 2 cols on lg, 1 col on mobile/tablet */}
           <div className="col-span-1 lg:col-span-2 w-full min-w-0 bg-gradient-to-r from-violet-900 via-indigo-900 to-slate-900 rounded-3xl p-6 md:p-8 text-white relative overflow-hidden shadow-lg flex flex-col justify-between">
             <div className="relative z-10">
@@ -194,13 +194,12 @@ export default function CustomerDashboardPage() {
                     <div
                       className="bg-amber-500 h-full rounded-full transition-all duration-700"
                       style={{
-                        width: `${
-                          userCoins >= 500
+                        width: `${userCoins >= 500
                             ? 100
                             : userCoins >= 200
                               ? Math.round(((userCoins - 200) / 300) * 100)
                               : Math.round((userCoins / 200) * 100)
-                        }%`,
+                          }%`,
                       }}
                     />
                   </div>

@@ -112,18 +112,18 @@ export default function AdminVouchersPage() {
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
             Quản Lý Chương Trình Khuyến Mãi & Voucher
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Phát hành mã giảm giá toàn sàn và quản lý danh mục đổi quà bằng Flashy Coins (Thời gian thực)
           </p>
         </div>
-        <div className="text-xs font-semibold text-slate-500 bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-sm">
+        <div className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-sm">
           Tổng số Voucher: <span className="font-bold text-violet-700">{vouchers.length}</span>
         </div>
       </div>
 
       {/* Create Voucher Card */}
       <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="font-bold text-slate-900 text-sm mb-4">Tạo Mã Giảm Giá Mới</h3>
+        <h2 className="font-bold text-slate-900 text-sm mb-4">Tạo Mã Giảm Giá Mới</h2>
         <form onSubmit={handleCreateVoucher} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <div>
             <label className="text-[11px] font-bold text-slate-700 block mb-1">Mã Voucher *</label>
@@ -163,22 +163,22 @@ export default function AdminVouchersPage() {
 
       {/* Vouchers List */}
       <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="font-bold text-slate-900 text-sm mb-4">Danh Sách Mã Giảm Giá Đang Lưu Hành</h3>
+        <h2 className="font-bold text-slate-900 text-sm mb-4">Danh Sách Mã Giảm Giá Đang Lưu Hành</h2>
         <div className="overflow-x-auto">
           {vouchers.length === 0 ? (
-            <div className="py-12 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+            <div className="py-12 text-center">
               <div className="w-10 h-10 mx-auto rounded-full bg-violet-100 text-violet-600 flex items-center justify-center mb-2">
                 <Ticket className="w-5 h-5" />
               </div>
               <p className="text-sm font-bold text-slate-800">Chưa có mã giảm giá nào (Clean Slate)</p>
-              <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+              <p className="text-xs text-slate-600 mt-1 max-w-sm mx-auto">
                 Tạo mã voucher đầu tiên bằng biểu mẫu phía trên để áp dụng cho khách hàng toàn sàn.
               </p>
             </div>
           ) : (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
+                <tr className="border-b border-slate-200 text-slate-600 uppercase text-xs">
                   <th className="pb-3 font-bold">Mã Code</th>
                   <th className="pb-3 font-bold">Mô Tả Giảm</th>
                   <th className="pb-3 font-bold">Lượt Dùng</th>

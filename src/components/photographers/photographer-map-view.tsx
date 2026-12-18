@@ -254,11 +254,10 @@ export default function PhotographerMapView({
       // Add zoom control to top-right
       L.control.zoom({ position: 'topright' }).addTo(map)
 
-      // Add OpenStreetMap France mirror tile layer (ổn định, không CORS tại Việt Nam)
-      L.tileLayer('https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
-        maxZoom: 20,
-        attribution: '&copy; OpenStreetMap France | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        crossOrigin: true,
+      // Add Esri World Street Map tile layer (miễn phí, ổn định, không cần API key)
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri',
       }).addTo(map)
 
       // Layer group for dynamic markers
@@ -275,17 +274,21 @@ export default function PhotographerMapView({
 
       mapInstanceRef.current = map
 
-      // Tự động nhận diện lại khung hình mới sau 100ms
-      const t100 = setTimeout(() => {
+      // Tự động nhận diện lại khung hình mới sau khi mở bản đồ
+      const t50 = setTimeout(() => {
         if (mapInstanceRef.current) mapInstanceRef.current.invalidateSize()
-      }, 100)
-      const t300 = setTimeout(() => {
+      }, 50)
+      const t150 = setTimeout(() => {
         if (mapInstanceRef.current) mapInstanceRef.current.invalidateSize()
-      }, 300)
+      }, 150)
+      const t400 = setTimeout(() => {
+        if (mapInstanceRef.current) mapInstanceRef.current.invalidateSize()
+      }, 400)
 
       return () => {
-        clearTimeout(t100)
-        clearTimeout(t300)
+        clearTimeout(t50)
+        clearTimeout(t150)
+        clearTimeout(t400)
         if (mapInstanceRef.current) {
           mapInstanceRef.current.remove()
           mapInstanceRef.current = null
@@ -340,12 +343,12 @@ export default function PhotographerMapView({
       radius: 8000,
       pathOptions: {
         fillColor: '#8b5cf6',
-        fillOpacity: 0.15,
+        fillOpacity: 0.08,
         color: '#7c3aed',
         weight: 2,
       },
       fillColor: '#8b5cf6',
-      fillOpacity: 0.15,
+      fillOpacity: 0.08,
       color: '#7c3aed',
       weight: 2,
     } as any).addTo(map)
@@ -499,124 +502,45 @@ export default function PhotographerMapView({
           style={{ height: '520px', width: '100%' }}
         />
 
-        {/* Top Google Maps Floating Search Bar & Status */}
-        <div className="absolute top-3 left-3 right-14 z-20 flex flex-col sm:flex-row items-start sm:items-center gap-2 pointer-events-none">
-          {/* Live In-Map Search Box with Dropdown */}
-          <div className="relative w-full max-w-xs sm:max-w-sm pointer-events-auto" ref={searchDropdownRef}>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Tìm địa điểm trên bản đồ..."
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value)
-                  setIsDropdownOpen(true)
-                  setActiveIdx(-1)
-                }}
-                onFocus={() => {
-                  if (suggestions.length > 0) setIsDropdownOpen(true)
-                }}
-                onKeyDown={handleSearchKeyDown}
-                className="w-full bg-white/95 backdrop-blur-md pl-9 pr-8 py-2 rounded-xl border border-slate-200/90 shadow-md text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500"
-              />
-              {isLoading && (
-                <Loader2 className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 animate-spin text-violet-600" />
-              )}
-              {searchQuery && !isLoading && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('')
-                    setSuggestions([])
-                    setIsDropdownOpen(false)
-                  }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* In-Map Autocomplete Dropdown */}
-            {isDropdownOpen && (isLoading || suggestions.length > 0) && (
-              <div className="absolute top-full left-0 right-0 mt-1.5 bg-white/95 backdrop-blur-md rounded-xl border border-slate-200 shadow-2xl overflow-hidden z-50">
-                {isLoading && (
-                  <div className="px-3.5 py-2.5 text-xs text-slate-500 flex items-center gap-2">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-violet-500" />
-                    <span>Đang tìm kiếm trên bản đồ...</span>
-                  </div>
-                )}
-                {!isLoading &&
-                  suggestions.map((item, idx) => {
-                    const parts = (item.display_name || item.name || '').split(',').map((p: string) => p.trim())
-                    const title = item.name || parts[0]
-                    const cleanSub = parts.slice(1).filter((p: string) => !/^\d{5,6}$/.test(p) && p !== 'Việt Nam').join(', ')
-                    return (
-                      <button
-                        key={item.place_id || `sug-${idx}`}
-                        type="button"
-                        onMouseDown={(e) => {
-                          e.preventDefault()
-                          handleSelectSuggestion(item)
-                        }}
-                        onMouseEnter={() => setActiveIdx(idx)}
-                        className={`w-full px-3 py-2.5 text-left flex items-start gap-2.5 border-b border-slate-100 last:border-0 transition-colors ${
-                          activeIdx === idx ? 'bg-violet-50' : 'hover:bg-slate-50'
-                        }`}
-                      >
-                        <div className="w-6 h-6 rounded-lg bg-violet-100 flex items-center justify-center shrink-0 mt-0.5">
-                          <MapPin className="w-3.5 h-3.5 text-violet-600" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-bold text-xs text-slate-900 truncate">{title}</p>
-                          <p className="text-[11px] text-slate-500 truncate" title={item.display_name}>
-                            {cleanSub || item.display_name}
-                          </p>
-                        </div>
-                        {activeIdx === idx && <Check className="w-3.5 h-3.5 text-violet-600 shrink-0 self-center" />}
-                      </button>
-                    )
-                  })}
-              </div>
-            )}
-          </div>
-
+        {/* Top Active Center Card (no duplicate search box) */}
+        <div className="absolute top-3 left-3 right-16 z-20 flex items-center pointer-events-none">
           {/* Thẻ thông tin địa điểm: Mốc điểm chụp được chọn */}
-          <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-violet-200 shadow-md text-xs font-semibold text-slate-800 flex items-center gap-2 pointer-events-auto">
-            <div className={`w-2.5 h-2.5 rounded-full ${isGpsMode ? 'bg-emerald-500 animate-pulse' : 'bg-violet-600'}`} />
+          <div className="bg-white/95 backdrop-blur-md px-3.5 py-1.5 rounded-xl border border-slate-200 shadow-md text-xs font-semibold text-slate-800 flex items-center gap-2 pointer-events-auto shrink-0">
+            <div className={`w-2.5 h-2.5 rounded-full ${isGpsMode ? 'bg-emerald-600' : 'bg-rose-600'}`} />
             <div className="flex flex-col text-left">
-              <span className="text-[10px] text-violet-700 font-bold uppercase tracking-wider">
+              <span className="text-[11px] text-slate-600 font-bold uppercase tracking-wider">
                 {isGpsMode ? '📍 Vị trí GPS của bạn' : '🎯 Mốc điểm chụp được chọn'}
               </span>
-              <span className="font-bold text-slate-900 text-xs truncate max-w-[200px] sm:max-w-xs md:max-w-sm" title={centerLabel}>
+              <span className="font-bold text-slate-900 text-xs truncate max-w-[200px] sm:max-w-xs" title={centerLabel}>
                 {centerLabel || 'Trung tâm Quận 1'}
               </span>
             </div>
           </div>
-
-          <Badge className="bg-violet-700/95 text-white border-0 text-xs shadow-sm pointer-events-auto hidden md:inline-flex shrink-0">
-            Bán kính 8km miễn phí di chuyển
-          </Badge>
         </div>
 
-        {/* Map Controls */}
-        <div className="absolute bottom-4 left-4 z-10 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleRecenter}
-            className="bg-white/95 hover:bg-white text-slate-700 hover:text-violet-700 p-2.5 rounded-xl border border-slate-200 shadow-md text-xs font-bold flex items-center gap-1.5 transition-all"
-            title="Về tâm bản đồ"
-          >
-            <LocateFixed className="w-4 h-4 text-violet-600" />
-            <span className="hidden sm:inline">Về điểm trung tâm</span>
-          </button>
+        {/* Map Controls & 8km Free Radius Badge (placed at bottom to avoid zoom controls overlap) */}
+        <div className="absolute bottom-4 left-4 right-4 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div className="flex items-center gap-2 pointer-events-auto">
+            <button
+              type="button"
+              onClick={handleRecenter}
+              className="bg-white/95 hover:bg-white text-slate-700 hover:text-slate-900 p-2.5 rounded-xl border border-slate-200 shadow-md text-xs font-bold flex items-center gap-1.5 transition-all"
+              title="Về tâm bản đồ"
+            >
+              <LocateFixed className="w-4 h-4 text-rose-600" />
+              <span className="hidden sm:inline">Về điểm trung tâm</span>
+            </button>
 
-          {allowMapClickPin && (
-            <div className="bg-slate-900/80 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-[11px] font-medium hidden md:flex items-center gap-1.5">
-              <span>💡 Bấm bất kỳ đâu trên bản đồ để đổi mốc điểm chụp</span>
-            </div>
-          )}
+            {allowMapClickPin && (
+              <div className="bg-slate-900/85 backdrop-blur-sm text-white px-3 py-1.5 rounded-xl text-xs font-medium hidden md:flex items-center gap-1.5">
+                <span>💡 Bấm bất kỳ đâu trên bản đồ để đổi mốc điểm chụp</span>
+              </div>
+            )}
+          </div>
+
+          <Badge className="bg-rose-700 text-white border-0 text-xs font-bold px-3 py-1.5 shadow-md pointer-events-auto whitespace-nowrap shrink-0">
+            Bán kính 8km miễn phí di chuyển
+          </Badge>
         </div>
       </div>
 
@@ -733,11 +657,21 @@ export default function PhotographerMapView({
                     <div className="mt-3 pt-3 border-t border-violet-100 space-y-2.5 animate-in fade-in duration-200">
                       {/* Surcharge Note */}
                       <div className={`p-2.5 rounded-xl text-[11px] leading-relaxed ${
-                        surchargeInfo.isFree
+                        distance != null && distance > 100
+                          ? 'bg-slate-100 text-slate-700 border border-slate-200'
+                          : surchargeInfo.isFree
                           ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                           : 'bg-amber-50 text-amber-800 border border-amber-200'
                       }`}>
-                        {surchargeInfo.isFree ? (
+                        {distance != null && distance > 100 ? (
+                          <div className="flex items-center justify-between font-medium">
+                            <span className="flex items-center gap-1">
+                              <Car className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                              Khác thành phố ({formatDistance(distance)}):
+                            </span>
+                            <strong className="text-slate-900 font-bold">Liên hệ phí di chuyển</strong>
+                          </div>
+                        ) : surchargeInfo.isFree ? (
                           <div className="flex items-center gap-1.5 font-medium">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                             <span>Thợ ở trong bán kính <strong>≤ 8km</strong> chuẩn FLASHY (Phí di chuyển: 0đ)</span>

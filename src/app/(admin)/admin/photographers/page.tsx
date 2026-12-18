@@ -174,7 +174,7 @@ export default function AdminPhotographersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Quản lý Nhiếp ảnh gia</h1>
-          <p className="text-slate-500 text-sm mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Danh sách nhiếp ảnh gia hoạt động trên sàn Flashy, trạng thái KYC và chỉ số hiệu suất
           </p>
         </div>
@@ -192,30 +192,30 @@ export default function AdminPhotographersPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Tổng số thợ ảnh</p>
+            <p className="text-xs text-slate-600 font-medium">Tổng số thợ ảnh</p>
             <p className="text-2xl font-bold text-slate-900 mt-1">{photographers.length}</p>
-            <span className="text-[11px] text-emerald-600 font-medium">{activeCount} đang hoạt động</span>
+            <span className="text-xs text-emerald-700 font-medium">{activeCount} đang hoạt động</span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Đã xác minh KYC</p>
-            <p className="text-2xl font-bold text-emerald-600 mt-1">{verifiedCount}</p>
-            <span className="text-[11px] text-slate-500">Được phép nhận cọc</span>
+            <p className="text-xs text-slate-600 font-medium">Đã xác minh KYC</p>
+            <p className="text-2xl font-bold text-emerald-700 mt-1">{verifiedCount}</p>
+            <span className="text-xs text-slate-600">Được phép nhận cọc</span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Chờ duyệt CCCD</p>
-            <p className="text-2xl font-bold text-amber-600 mt-1">{pendingCount}</p>
-            <span className="text-[11px] text-amber-700 font-medium">Cần xử lý</span>
+            <p className="text-xs text-slate-600 font-medium">Chờ duyệt CCCD</p>
+            <p className="text-2xl font-bold text-amber-700 mt-1">{pendingCount}</p>
+            <span className="text-xs text-amber-800 font-medium">Cần xử lý</span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Đánh giá trung bình sàn</p>
-            <p className="text-2xl font-bold text-violet-600 mt-1">{avgRating}★</p>
-            <span className="text-[11px] text-slate-500">Dựa trên {totalShoots} lượt chụp hoàn tất</span>
+            <p className="text-xs text-slate-600 font-medium">Đánh giá trung bình sàn</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{avgRating}★</p>
+            <span className="text-xs text-slate-600">Dựa trên {totalShoots} lượt chụp hoàn tất</span>
           </CardContent>
         </Card>
       </div>
@@ -261,18 +261,18 @@ export default function AdminPhotographersPage() {
                 <Camera className="w-6 h-6" />
               </div>
               <p className="text-sm font-bold text-slate-800">Chưa có thợ chụp nào đăng ký (Clean Slate)</p>
-              <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+              <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
                 Khi có nhiếp ảnh gia tạo tài khoản hoặc được duyệt KYC trong trang Quản lý KYC, danh sách thợ ảnh sẽ tự động hiển thị tại đây.
               </p>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="py-10 text-center text-slate-400 text-xs">
+            <div className="py-10 text-center text-slate-600 text-xs">
               Không tìm thấy nhiếp ảnh gia nào phù hợp với bộ lọc hiện tại.
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase border-b border-slate-200">
+                <tr className="bg-slate-50 text-xs font-semibold text-slate-600 uppercase border-b border-slate-200">
                   <th className="p-4">Nhiếp ảnh gia</th>
                   <th className="p-4">Khu vực & Phong cách</th>
                   <th className="p-4">Trạng thái KYC</th>
@@ -303,32 +303,32 @@ export default function AdminPhotographersPage() {
                               <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 inline" />
                             )}
                           </div>
-                          <div className="text-[11px] text-slate-400">{item.email}</div>
+                          <div className="text-xs text-slate-600">{item.email}</div>
                         </div>
                       </div>
                     </td>
                     <td className="p-4">
                       <div className="text-slate-800 font-medium">{item.area}</div>
-                      <div className="text-[11px] text-slate-400">{item.specialty}</div>
+                      <div className="text-xs text-slate-600">{item.specialty}</div>
                     </td>
                     <td className="p-4">
                       {item.kyc_status === 'VERIFIED' && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                           ✓ Đã duyệt
                         </span>
                       )}
                       {item.kyc_status === 'PENDING_REVIEW' && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
                           ⏳ Chờ duyệt
                         </span>
                       )}
                       {item.kyc_status === 'NOT_SUBMITTED' && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
                           Chưa nộp
                         </span>
                       )}
                       {item.kyc_status === 'REJECTED' && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200">
                           ✕ Đã từ chối
                         </span>
                       )}
@@ -338,7 +338,7 @@ export default function AdminPhotographersPage() {
                         <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
                         {item.rating > 0 ? item.rating.toFixed(1) : 'Chưa có'}
                       </div>
-                      <div className="text-[11px] text-slate-400">{item.completed_shoots} ca chụp</div>
+                      <div className="text-xs text-slate-600">{item.completed_shoots} ca chụp</div>
                     </td>
                     <td className="p-4 font-bold text-slate-900">{formatVND(item.gross_earnings)}</td>
                     <td className="p-4">
@@ -347,13 +347,13 @@ export default function AdminPhotographersPage() {
                           item.badges.map((b) => (
                             <span
                               key={b}
-                              className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-violet-50 text-violet-700 border border-violet-100"
+                              className="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200"
                             >
                               {b}
                             </span>
                           ))
                         ) : (
-                          <span className="text-[11px] text-slate-400 italic">—</span>
+                          <span className="text-xs text-slate-600 italic">—</span>
                         )}
                       </div>
                     </td>
@@ -362,7 +362,7 @@ export default function AdminPhotographersPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => toggleStatus(item.id)}
-                        className={`text-xs ${item.is_active ? 'text-rose-600 hover:text-rose-700' : 'text-emerald-600 hover:text-emerald-700'}`}
+                        className={`text-xs ${item.is_active ? 'text-rose-700 hover:text-rose-800' : 'text-emerald-700 hover:text-emerald-800'}`}
                       >
                         {item.is_active ? 'Tạm dừng' : 'Kích hoạt'}
                       </Button>

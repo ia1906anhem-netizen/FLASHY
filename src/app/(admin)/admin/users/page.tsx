@@ -96,11 +96,11 @@ export default function AdminUsersPage() {
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
             Quản Lý Người Dùng & Phân Quyền
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Danh sách tài khoản khách hàng, thợ chụp và quản trị viên hệ thống (Thời gian thực)
           </p>
         </div>
-        <div className="text-xs font-semibold text-slate-500 bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-sm">
+        <div className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-sm">
           Tổng số tài khoản: <span className="font-bold text-violet-700">{users.length}</span>
         </div>
       </div>
@@ -143,18 +143,18 @@ export default function AdminUsersPage() {
                 <Users className="w-6 h-6" />
               </div>
               <p className="text-sm font-bold text-slate-800">Chưa có tài khoản người dùng nào (Clean Slate)</p>
-              <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+              <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
                 Hệ thống chưa có người dùng đăng ký. Khi khách hàng hoặc nhiếp ảnh gia tạo tài khoản thật, danh sách sẽ tự động cập nhật ngay tại đây.
               </p>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="py-10 text-center text-slate-400 text-xs">
+            <div className="py-10 text-center text-slate-600 text-xs">
               Không tìm thấy người dùng nào phù hợp với bộ lọc hiện tại.
             </div>
           ) : (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
+                <tr className="border-b border-slate-200 text-slate-600 uppercase text-xs">
                   <th className="pb-3 font-bold">Người Dùng</th>
                   <th className="pb-3 font-bold">Vai Trò</th>
                   <th className="pb-3 font-bold">Ngày Tham Gia</th>
@@ -168,7 +168,7 @@ export default function AdminUsersPage() {
                   <tr key={u.id} className="hover:bg-slate-50/60">
                     <td className="py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="relative w-9 h-9 rounded-full overflow-hidden bg-slate-100 flex-shrink-0">
+                        <div className="relative w-9 h-9 -ml-px rounded-full overflow-hidden bg-slate-100 flex-shrink-0">
                           {u.avatar ? (
                             <Image src={u.avatar} alt={u.name} fill className="object-cover" />
                           ) : (
@@ -179,23 +179,23 @@ export default function AdminUsersPage() {
                         </div>
                         <div>
                           <p className="font-bold text-slate-900">{u.name}</p>
-                          <p className="text-[11px] text-slate-400">{u.email}</p>
+                          <p className="text-xs text-slate-600">{u.email}</p>
                         </div>
                       </div>
                     </td>
                     <td className="py-3.5">
                       <Badge
                         variant={u.role === 'ADMIN' ? 'default' : u.role === 'PHOTOGRAPHER' ? 'verified' : 'secondary'}
-                        className="text-[10px]"
+                        className="text-xs"
                       >
                         {u.role}
                       </Badge>
                     </td>
-                    <td className="py-3.5 text-slate-500">{u.joined}</td>
+                    <td className="py-3.5 text-slate-600">{u.joined}</td>
                     <td className="py-3.5 font-bold text-slate-800">{u.bookings} đơn</td>
                     <td className="py-3.5">
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                           u.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
                         }`}
                       >
@@ -207,7 +207,7 @@ export default function AdminUsersPage() {
                         <button
                           onClick={() => toggleUserActive(u.id)}
                           className={`text-xs font-bold hover:underline ${
-                            u.is_active ? 'text-rose-600' : 'text-emerald-600'
+                            u.is_active ? 'text-rose-700' : 'text-emerald-700'
                           }`}
                         >
                           {u.is_active ? 'Khóa tài khoản' : 'Mở khóa'}

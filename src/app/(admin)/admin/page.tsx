@@ -87,12 +87,16 @@ export default function AdminOverviewPage() {
   const platformCommission = Math.round(totalGmv * 0.15)
   const activeBookings = bookings.filter(
     (b) =>
+      b.status === 'ESCROW_LOCKED' ||
+      b.status === 'PAID_ESCROW' ||
       b.status === 'CONFIRMED' ||
       b.status === 'PHOTOGRAPHER_ARRIVED' ||
       b.status === 'SHOOTING' ||
       b.status === 'EDITING' ||
+      b.status === 'DELIVERED' ||
       b.status === 'PHOTOS_DELIVERED'
   )
+  const pendingDepositsCount = bookings.filter((b) => b.status === 'PENDING_CONFIRMATION').length
   const pendingEscrow = activeBookings.reduce((sum, b) => sum + (b.total_amount || 0), 0)
   const recentBookings = bookings.slice(0, 5)
 
@@ -130,7 +134,7 @@ export default function AdminOverviewPage() {
               Production System Healthy
             </Badge>
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Dữ liệu tổng hợp từ cơ sở dữ liệu PostgreSQL • Giám sát thanh toán & Ký quỹ thời gian thực
           </p>
         </div>
@@ -165,7 +169,7 @@ export default function AdminOverviewPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Tổng GMV Toàn Sàn</span>
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Tổng GMV Toàn Sàn</span>
             <div className="w-8 h-8 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
             </div>
@@ -173,38 +177,38 @@ export default function AdminOverviewPage() {
           <div className="text-2xl font-black text-slate-900 mb-1">
             {formatVND(summary.total_gmv)}
           </div>
-          <p className="text-[11px] text-slate-400">Không tính các giao dịch hoàn tiền</p>
+          <p className="text-xs text-slate-600">Không tính các giao dịch hoàn tiền</p>
         </Card>
 
         <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Doanh Thu Hoa Hồng</span>
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Doanh Thu Hoa Hồng</span>
             <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-emerald-600 mb-1">
+          <div className="text-2xl font-black text-emerald-700 mb-1">
             {formatVND(summary.platform_commission)}
           </div>
-          <p className="text-[11px] text-emerald-700 font-semibold">Doanh thu thực tế của nền tảng</p>
+          <p className="text-xs text-emerald-700 font-semibold">Doanh thu thực tế của nền tảng</p>
         </Card>
 
         <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Tiền Đang Giữ Escrow</span>
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Tiền Đang Giữ Escrow</span>
             <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
               <Lock className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-amber-600 mb-1">
+          <div className="text-2xl font-black text-amber-700 mb-1">
             {formatVND(summary.pending_escrow)}
           </div>
-          <p className="text-[11px] text-slate-400">Đang được bảo đảm bởi trung gian</p>
+          <p className="text-xs text-slate-600">Đang được bảo đảm bởi trung gian</p>
         </Card>
 
         <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Yêu Cầu Rút Tiền Chờ</span>
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Yêu Cầu Rút Tiền Chờ</span>
             <div className="w-8 h-8 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
@@ -212,27 +216,35 @@ export default function AdminOverviewPage() {
           <div className="text-2xl font-black text-slate-900 mb-1">
             {formatVND(summary.pending_payouts)}
           </div>
-          <p className="text-[11px] text-slate-400">Chờ chuyển khoản ngân hàng</p>
+          <p className="text-xs text-slate-600">Chờ chuyển khoản ngân hàng</p>
+          {pendingDepositsCount > 0 && (
+            <Link
+              href="/admin/deposits"
+              className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:underline"
+            >
+              Duyệt {pendingDepositsCount} đơn đặt cọc SHB →
+            </Link>
+          )}
         </Card>
       </div>
 
       {/* Secondary Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-slate-200 text-center">
-          <span className="text-[11px] text-slate-400 uppercase font-bold block mb-1">Tổng người dùng</span>
+          <span className="text-xs text-slate-600 uppercase font-bold block mb-1">Tổng người dùng</span>
           <span className="text-xl font-black text-slate-900">{summary.total_users.toLocaleString()}</span>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-slate-200 text-center">
-          <span className="text-[11px] text-slate-400 uppercase font-bold block mb-1">Thợ đã duyệt KYC</span>
-          <span className="text-xl font-black text-emerald-600">{summary.verified_photographers} / {summary.total_photographers}</span>
+          <span className="text-xs text-slate-600 uppercase font-bold block mb-1">Thợ đã duyệt KYC</span>
+          <span className="text-xl font-black text-emerald-700">{summary.verified_photographers} / {summary.total_photographers}</span>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-slate-200 text-center">
-          <span className="text-[11px] text-slate-400 uppercase font-bold block mb-1">Đơn đang hoạt động</span>
+          <span className="text-xs text-slate-600 uppercase font-bold block mb-1">Đơn đang hoạt động</span>
           <span className="text-xl font-black text-violet-700">{summary.active_bookings}</span>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-slate-200 text-center">
-          <span className="text-[11px] text-slate-400 uppercase font-bold block mb-1">Khiếu nại đang mở</span>
-          <span className="text-xl font-black text-rose-600">{summary.open_disputes}</span>
+          <span className="text-xs text-slate-600 uppercase font-bold block mb-1">Khiếu nại đang mở</span>
+          <span className="text-xl font-black text-rose-700">{summary.open_disputes}</span>
         </div>
       </div>
 
@@ -241,11 +253,21 @@ export default function AdminOverviewPage() {
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-lg font-black text-slate-900">Giám Sát Đơn Hàng Mới Nhất</h2>
-            <p className="text-xs text-slate-500">Trạng thái đối soát và giữ tiền ký quỹ tương ứng</p>
+            <p className="text-xs text-slate-600">Trạng thái đối soát và giữ tiền ký quỹ tương ứng</p>
           </div>
-          <Link href="/admin/bookings" className="text-xs font-bold text-violet-600 hover:underline">
-            Xem tất cả đơn →
-          </Link>
+          <div className="flex items-center gap-4">
+            {pendingDepositsCount > 0 && (
+              <Link
+                href="/admin/deposits"
+                className="text-xs font-bold text-emerald-700 hover:underline"
+              >
+                Duyệt đặt cọc ({pendingDepositsCount}) →
+              </Link>
+            )}
+            <Link href="/admin/bookings" className="text-xs font-bold text-violet-700 hover:underline">
+              Xem tất cả đơn →
+            </Link>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -255,7 +277,7 @@ export default function AdminOverviewPage() {
                 <Clock className="w-6 h-6" />
               </div>
               <p className="text-sm font-bold text-slate-800">Chưa có giao dịch / đơn hàng nào</p>
-              <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+              <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
                 Hệ thống đang ở trạng thái Clean Slate (sạch hoàn toàn). Dữ liệu và doanh thu sẽ tự động xuất hiện khi khách hàng đặt lịch thật.
               </p>
               <div className="mt-4">
@@ -269,7 +291,7 @@ export default function AdminOverviewPage() {
           ) : (
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px]">
+                <tr className="border-b border-slate-200 text-slate-600 uppercase text-xs">
                   <th className="pb-3 font-bold">Mã Đơn</th>
                   <th className="pb-3 font-bold">Khách Hàng</th>
                   <th className="pb-3 font-bold">Nhiếp Ảnh Gia</th>
@@ -282,7 +304,7 @@ export default function AdminOverviewPage() {
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 {recentBookings.map((b) => (
                   <tr key={b.id} className="hover:bg-slate-50/60">
-                    <td className="py-3.5 font-mono text-slate-500 font-semibold">{b.booking_number || b.id}</td>
+                    <td className="py-3.5 font-mono text-slate-500 font-semibold relative -left-px">{b.booking_number || b.id}</td>
                     <td className="py-3.5 font-bold text-slate-900">{b.customer_name}</td>
                     <td className="py-3.5">{b.photographer_name}</td>
                     <td className="py-3.5">{b.package_name}</td>
@@ -291,7 +313,7 @@ export default function AdminOverviewPage() {
                       <span className="font-bold text-slate-700">{b.status_label}</span>
                     </td>
                     <td className="py-3.5">
-                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
                         b.status === 'DISPUTED'
                           ? 'bg-rose-50 text-rose-700 border border-rose-200'
                           : b.status === 'COMPLETED' || b.status === 'ACCEPTED'

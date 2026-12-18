@@ -105,7 +105,7 @@ export default function AdminReportsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Báo cáo Vi phạm & Gian lận</h1>
-          <p className="text-slate-500 text-sm mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Xử lý khiếu nại vi phạm chính sách giao dịch ngoài sàn, hành vi ứng xử và gian lận lịch hẹn
           </p>
         </div>
@@ -178,13 +178,13 @@ export default function AdminReportsPage() {
             <div className="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3">
               <ShieldAlert className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-bold text-slate-800">Không có báo cáo vi phạm nào (Clean Slate)</h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+            <h2 className="text-sm font-bold text-slate-800">Không có báo cáo vi phạm nào (Clean Slate)</h2>
+            <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
               Hệ thống hiện tại sạch sẽ và không có bất kỳ tố cáo nào về lôi kéo giao dịch ngoài sàn hay hành vi tiêu cực.
             </p>
           </Card>
         ) : filtered.length === 0 ? (
-          <div className="py-10 text-center text-slate-400 text-xs">
+          <div className="py-10 text-center text-slate-600 text-xs">
             Không tìm thấy báo cáo nào phù hợp với bộ lọc hiện tại.
           </div>
         ) : (

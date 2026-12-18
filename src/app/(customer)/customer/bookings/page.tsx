@@ -33,7 +33,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import {
-  getStoredBookings,
+  getBookingsForCurrentCustomer,
+  updateStoredBookingStatus,
   PersistentBooking,
   getFavoritePhotographers,
   toggleFavoritePhotographer,
@@ -70,7 +71,7 @@ export default function CustomerBookingsPage() {
   }
 
   const loadData = () => {
-    const list = getStoredBookings()
+    const list = getBookingsForCurrentCustomer()
     setBookings(list)
     setFavorites(getFavoritePhotographers())
     setIsLoaded(true)
@@ -373,6 +374,42 @@ export default function CustomerBookingsPage() {
                           <span className="italic">"{b.review.comment}"</span>
                         </div>
                         <span className="text-[10px] text-amber-700 font-bold">Đã đánh giá</span>
+                      </div>
+                    )}
+
+                    {/* Deposit claim / verification banners */}
+                    {b.status === 'PENDING_CONFIRMATION' && (
+                      <div className="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-amber-700 flex-shrink-0" />
+                        <span>
+                          FLASHY đang kiểm tra giao dịch của bạn. Đơn hàng sẽ được khóa cọc ngay sau khi xác nhận.
+                        </span>
+                      </div>
+                    )}
+
+                    {(b.status === 'PENDING_DEPOSIT' || b.status === 'PENDING_PAYMENT') && (
+                      <div className="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div className="flex items-start gap-2">
+                          <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
+                          <div>
+                            <p className="font-bold">Chờ chuyển khoản cọc ({formatVND(b.deposit_amount)})</p>
+                            {b.deposit_reject_note && (
+                              <p className="text-[11px] text-rose-700 mt-0.5">{b.deposit_reject_note}</p>
+                            )}
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          onClick={() =>
+                            updateStoredBookingStatus(b.id, 'PENDING_CONFIRMATION', {
+                              deposit_claimed_at: Date.now(),
+                              deposit_reject_note: undefined,
+                            })
+                          }
+                          className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold h-8 shrink-0"
+                        >
+                          Tôi đã chuyển khoản cọc
+                        </Button>
                       </div>
                     )}
 

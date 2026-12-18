@@ -141,7 +141,7 @@ export default function AdminReviewsPage() {
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
             Kiểm duyệt Đánh giá (Review Moderation)
           </h1>
-          <p className="text-slate-500 text-sm mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Kiểm tra và kiểm duyệt đánh giá của khách hàng, xử lý báo cáo vi phạm nội dung và giao dịch ngoài sàn
           </p>
         </div>
@@ -151,34 +151,34 @@ export default function AdminReviewsPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Tổng số đánh giá</p>
+            <p className="text-xs text-slate-600 font-medium">Tổng số đánh giá</p>
             <p className="text-2xl font-bold text-slate-900 mt-1">{reviews.length}</p>
-            <span className="text-[11px] text-emerald-600 font-medium">
+            <span className="text-xs text-emerald-700 font-medium">
               {reviews.length > 0 ? `${fiveStarPct}% đánh giá 5 sao` : '0 đánh giá mới'}
             </span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Đánh giá bị báo cáo</p>
+            <p className="text-xs text-slate-600 font-medium">Đánh giá bị báo cáo</p>
             <p className="text-2xl font-bold text-rose-600 mt-1">{flaggedCount}</p>
-            <span className="text-[11px] text-rose-700 font-medium">
+            <span className="text-xs text-rose-700 font-medium">
               {flaggedCount > 0 ? 'Cần xử lý kiểm duyệt' : 'Không có vi phạm'}
             </span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Đã ẩn khỏi trang thợ</p>
+            <p className="text-xs text-slate-600 font-medium">Đã ẩn khỏi trang thợ</p>
             <p className="text-2xl font-bold text-slate-600 mt-1">{hiddenCount}</p>
-            <span className="text-[11px] text-slate-500">Do vi phạm điều khoản</span>
+            <span className="text-xs text-slate-600">Do vi phạm điều khoản</span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Ảnh kèm đánh giá</p>
-            <p className="text-2xl font-bold text-violet-600 mt-1">{photosCount} ảnh</p>
-            <span className="text-[11px] text-slate-500">Người thật việc thật</span>
+            <p className="text-xs text-slate-600 font-medium">Ảnh kèm đánh giá</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{photosCount} ảnh</p>
+            <span className="text-xs text-slate-600">Người thật việc thật</span>
           </CardContent>
         </Card>
       </div>
@@ -217,12 +217,12 @@ export default function AdminReviewsPage() {
               <MessageSquare className="w-6 h-6" />
             </div>
             <h3 className="text-sm font-bold text-slate-800">Chưa có đánh giá nào (Clean Slate)</h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+            <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
               Hệ thống chưa có lượt đánh giá nào từ khách hàng. Sau khi một đơn chụp hoàn tất và khách gửi sao/nhận xét, nội dung sẽ lập tức hiển thị tại đây.
             </p>
           </Card>
         ) : filtered.length === 0 ? (
-          <div className="py-10 text-center text-slate-400 text-xs">
+          <div className="py-10 text-center text-slate-600 text-xs">
             Không tìm thấy đánh giá nào phù hợp với bộ lọc hiện tại.
           </div>
         ) : (
@@ -252,7 +252,7 @@ export default function AdminReviewsPage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="font-bold text-slate-900 text-sm">{rev.customer}</p>
-                        <span className="text-xs text-slate-400">đánh giá cho</span>
+                        <span className="text-xs text-slate-600">đánh giá cho</span>
                         <p className="font-semibold text-violet-700 text-sm">{rev.photographer}</p>
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
@@ -266,7 +266,7 @@ export default function AdminReviewsPage() {
                             />
                           ))}
                         </div>
-                        <span className="text-[11px] text-slate-400 font-mono">• {rev.date}</span>
+                        <span className="text-xs text-slate-600 font-mono">• {rev.date}</span>
                       </div>
                     </div>
                   </div>

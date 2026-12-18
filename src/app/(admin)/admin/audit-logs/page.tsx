@@ -85,7 +85,7 @@ export default function AdminAuditLogsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Nhật ký Kiểm toán (Audit Logs)</h1>
-          <p className="text-slate-500 text-sm mt-1">
+          <p className="text-slate-600 text-sm mt-1">
             Ghi chép bất biến mọi hành động quản trị viên, giải ngân ký quỹ Escrow, duyệt CCCD và sự kiện bảo mật
           </p>
         </div>
@@ -95,30 +95,30 @@ export default function AdminAuditLogsPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Tổng số sự kiện</p>
+            <p className="text-xs text-slate-600 font-medium">Tổng số sự kiện</p>
             <p className="text-2xl font-bold text-slate-900 mt-1">{logs.length}</p>
-            <span className="text-[11px] text-emerald-600 font-medium">100% được ghi nhận bất biến</span>
+            <span className="text-xs text-emerald-700 font-medium">100% được ghi nhận bất biến</span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Hành động tài chính</p>
-            <p className="text-2xl font-bold text-violet-600 mt-1">{financeCount}</p>
-            <span className="text-[11px] text-slate-500">Ký quỹ, giải ngân, hoàn tiền</span>
+            <p className="text-xs text-slate-600 font-medium">Hành động tài chính</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{financeCount}</p>
+            <span className="text-xs text-slate-600">Ký quỹ, giải ngân, hoàn tiền</span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Thao tác duyệt KYC</p>
-            <p className="text-2xl font-bold text-emerald-600 mt-1">{kycCount}</p>
-            <span className="text-[11px] text-slate-500">Có chữ ký số kiểm duyệt</span>
+            <p className="text-xs text-slate-600 font-medium">Thao tác duyệt KYC</p>
+            <p className="text-2xl font-bold text-emerald-700 mt-1">{kycCount}</p>
+            <span className="text-xs text-slate-600">Có chữ ký số kiểm duyệt</span>
           </CardContent>
         </Card>
         <Card className="border-slate-200">
           <CardContent className="p-4">
-            <p className="text-xs text-slate-500 font-medium">Cảnh báo bảo mật / Chặn IP</p>
+            <p className="text-xs text-slate-600 font-medium">Cảnh báo bảo mật / Chặn IP</p>
             <p className="text-2xl font-bold text-rose-600 mt-1">{securityCount} vụ</p>
-            <span className="text-[11px] text-slate-500">Đã kích hoạt phòng vệ WAF</span>
+            <span className="text-xs text-slate-600">Đã kích hoạt phòng vệ WAF</span>
           </CardContent>
         </Card>
       </div>
@@ -161,17 +161,17 @@ export default function AdminAuditLogsPage() {
       <Card className="border-slate-200 overflow-hidden">
         <div className="overflow-x-auto">
           {logs.length === 0 ? (
-            <div className="py-14 text-center border border-dashed border-slate-200 rounded-2xl bg-slate-50/50 m-4">
+            <div className="py-14 text-center">
               <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mb-3">
                 <History className="w-6 h-6" />
               </div>
               <p className="text-sm font-bold text-slate-800">Chưa có bản ghi nhật ký kiểm toán nào (Clean Slate)</p>
-              <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+              <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
                 Hệ thống chưa có hành động quản trị phát sinh. Mọi thao tác (duyệt KYC, giải ngân, xử lý tranh chấp, đổi quyền...) sẽ được ghi lại tự động tại đây.
               </p>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="py-10 text-center text-slate-400 text-xs">
+            <div className="py-10 text-center text-slate-600 text-xs">
               Không tìm thấy bản ghi nhật ký nào phù hợp với bộ lọc hiện tại.
             </div>
           ) : (

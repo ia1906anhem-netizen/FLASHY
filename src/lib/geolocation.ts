@@ -551,15 +551,245 @@ export interface GeocodedLocationItem {
   category?: string
 }
 
+export function removeVietnameseAccents(str: string): string {
+  return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim()
+}
+
+interface VietnamPresetLocation {
+  name: string
+  address: string
+  lat: number
+  lng: number
+  category: string
+  aliases: string[]
+}
+
+const VIETNAM_LOCATION_PRESETS: VietnamPresetLocation[] = [
+  {
+    name: 'TP. Vũng Tàu',
+    address: 'Tỉnh Bà Rịa - Vũng Tàu, Việt Nam',
+    lat: 10.34599,
+    lng: 107.08426,
+    category: 'Thành phố',
+    aliases: ['vung tau', 'tp vung tau', 'ba ria vung tau', 'bai sau', 'bai truoc'],
+  },
+  {
+    name: 'Bãi Sau - Thùy Vân, Vũng Tàu',
+    address: 'Đường Thùy Vân, TP. Vũng Tàu',
+    lat: 10.3358,
+    lng: 107.0928,
+    category: 'Điểm chụp biển',
+    aliases: ['bai sau vung tau', 'thuy van', 'vung tau'],
+  },
+  {
+    name: 'TP. Hồ Chí Minh',
+    address: 'Trung tâm Quận 1, TP. Hồ Chí Minh',
+    lat: 10.7769,
+    lng: 106.7009,
+    category: 'Thành phố',
+    aliases: ['ho chi minh', 'tp hcm', 'hcm', 'sai gon', 'saigon'],
+  },
+  {
+    name: 'Hà Nội',
+    address: 'Trung tâm Quận Hoàn Kiếm, Hà Nội',
+    lat: 21.0285,
+    lng: 105.8542,
+    category: 'Thành phố',
+    aliases: ['ha noi', 'hanoi', 'hoan kiem'],
+  },
+  {
+    name: 'Đà Nẵng',
+    address: 'Trung tâm Quận Hải Châu, Đà Nẵng',
+    lat: 16.0544,
+    lng: 108.2022,
+    category: 'Thành phố',
+    aliases: ['da nang', 'danang', 'cau rong', 'my khe'],
+  },
+  {
+    name: 'Đà Lạt',
+    address: 'TP. Đà Lạt, Tỉnh Lâm Đồng',
+    lat: 11.9404,
+    lng: 108.4583,
+    category: 'Thành phố',
+    aliases: ['da lat', 'dalat', 'lam dong', 'ho xuan huong'],
+  },
+  {
+    name: 'Nha Trang',
+    address: 'TP. Nha Trang, Tỉnh Khánh Hòa',
+    lat: 12.2388,
+    lng: 109.1967,
+    category: 'Thành phố',
+    aliases: ['nha trang', 'khanh hoa'],
+  },
+  {
+    name: 'Phú Quốc',
+    address: 'TP. Phú Quốc, Tỉnh Kiên Giang',
+    lat: 10.2899,
+    lng: 103.984,
+    category: 'Thành phố đảo',
+    aliases: ['phu quoc', 'kien giang'],
+  },
+  {
+    name: 'Hội An',
+    address: 'Phố cổ Hội An, Tỉnh Quảng Nam',
+    lat: 15.8801,
+    lng: 108.338,
+    category: 'Thành phố',
+    aliases: ['hoi an', 'pho co hoi an', 'quang nam'],
+  },
+  {
+    name: 'Cần Thơ',
+    address: 'Quận Ninh Kiều, TP. Cần Thơ',
+    lat: 10.0452,
+    lng: 105.7469,
+    category: 'Thành phố',
+    aliases: ['can tho', 'ninh kieu'],
+  },
+  {
+    name: 'Huế',
+    address: 'TP. Huế, Tỉnh Thừa Thiên Huế',
+    lat: 16.4637,
+    lng: 107.5909,
+    category: 'Thành phố',
+    aliases: ['hue', 'thua thien hue', 'kinh thanh hue'],
+  },
+  {
+    name: 'Hải Phòng',
+    address: 'Trung tâm TP. Hải Phòng',
+    lat: 20.8449,
+    lng: 106.6881,
+    category: 'Thành phố',
+    aliases: ['hai phong', 'haiphong'],
+  },
+  {
+    name: 'Quy Nhơn',
+    address: 'TP. Quy Nhơn, Tỉnh Bình Định',
+    lat: 13.7829,
+    lng: 109.2197,
+    category: 'Thành phố',
+    aliases: ['quy nhon', 'binh dinh'],
+  },
+  {
+    name: 'Phan Thiết - Mũi Né',
+    address: 'TP. Phan Thiết, Tỉnh Bình Thuận',
+    lat: 10.9289,
+    lng: 108.1021,
+    category: 'Thành phố',
+    aliases: ['phan thiet', 'mui ne', 'binh thuan'],
+  },
+  {
+    name: 'Sa Pa',
+    address: 'Thị xã Sa Pa, Tỉnh Lào Cai',
+    lat: 22.3364,
+    lng: 103.8438,
+    category: 'Điểm du lịch',
+    aliases: ['sa pa', 'sapa', 'lao cai'],
+  },
+  {
+    name: 'Hạ Long',
+    address: 'TP. Hạ Long, Tỉnh Quảng Ninh',
+    lat: 20.9599,
+    lng: 107.0425,
+    category: 'Thành phố',
+    aliases: ['ha long', 'halong', 'quang ninh'],
+  },
+  {
+    name: 'Biên Hòa',
+    address: 'TP. Biên Hòa, Tỉnh Đồng Nai',
+    lat: 10.9574,
+    lng: 106.8427,
+    category: 'Thành phố',
+    aliases: ['bien hoa', 'dong nai'],
+  },
+  {
+    name: 'Thủ Dầu Một - Bình Dương',
+    address: 'TP. Thủ Dầu Một, Tỉnh Bình Dương',
+    lat: 10.9804,
+    lng: 106.6519,
+    category: 'Thành phố',
+    aliases: ['binh duong', 'thu dau mot'],
+  },
+  {
+    name: 'Ninh Bình - Tràng An',
+    address: 'TP. Ninh Bình, Tỉnh Ninh Bình',
+    lat: 20.2506,
+    lng: 105.9745,
+    category: 'Thành phố',
+    aliases: ['ninh binh', 'trang an', 'tam coc'],
+  },
+]
+
 /**
- * Tìm kiếm địa điểm động — Photon API (komoot) + fallback proxy + catalog offline
- * Photon không bị CORS, không cần API key, ổn định hơn Nominatim cho client-side.
+ * Tìm kiếm địa điểm động — Ưu tiên preset Việt Nam (có dấu & không dấu) + Photon/Nominatim proxy
  */
 export async function searchGeocodedLocations(query: string): Promise<GeocodedLocationItem[]> {
   if (!query || query.trim().length < 2) return []
   const clean = query.trim()
   const cleanLower = clean.toLowerCase()
+  const cleanNorm = removeVietnameseAccents(clean)
   const results: GeocodedLocationItem[] = []
+
+  const appendUniqueResult = (candidate: GeocodedLocationItem) => {
+    const candidateNorm = removeVietnameseAccents(candidate.name)
+    const exists = results.some(
+      (existing) =>
+        (Math.abs(existing.lat - candidate.lat) < 0.005 && Math.abs(existing.lng - candidate.lng) < 0.005) ||
+        removeVietnameseAccents(existing.name) === candidateNorm
+    )
+    if (!exists) {
+      results.push(candidate)
+    }
+  }
+
+  // 0. Ưu tiên khớp danh sách thành phố/tỉnh & điểm chụp phổ biến tại Việt Nam (không dấu / có dấu)
+  const presetMatches = VIETNAM_LOCATION_PRESETS.filter((preset) => {
+    const nameNorm = removeVietnameseAccents(preset.name)
+    const addrNorm = removeVietnameseAccents(preset.address)
+    return (
+      nameNorm.includes(cleanNorm) ||
+      addrNorm.includes(cleanNorm) ||
+      preset.aliases.some((alias) => alias.includes(cleanNorm) || cleanNorm.includes(alias))
+    )
+  })
+  presetMatches.sort((a, b) => {
+    const aStarts = removeVietnameseAccents(a.name).replace(/^tp\.\s*/, '').startsWith(cleanNorm) ? 1 : 0
+    const bStarts = removeVietnameseAccents(b.name).replace(/^tp\.\s*/, '').startsWith(cleanNorm) ? 1 : 0
+    return bStarts - aStarts
+  })
+  for (const preset of presetMatches) {
+    appendUniqueResult({
+      name: preset.name,
+      address: preset.address,
+      displayName: `${preset.name}, ${preset.address}`,
+      lat: preset.lat,
+      lng: preset.lng,
+      lon: preset.lng,
+      category: preset.category,
+    })
+  }
+
+  for (const spot of POPULAR_SHOOTING_SPOTS) {
+    const nameNorm = removeVietnameseAccents(spot.name)
+    const addrNorm = removeVietnameseAccents(spot.address)
+    const distNorm = removeVietnameseAccents(spot.district)
+    if (nameNorm.includes(cleanNorm) || addrNorm.includes(cleanNorm) || distNorm.includes(cleanNorm)) {
+      appendUniqueResult({
+        name: spot.name,
+        address: spot.address,
+        displayName: `${spot.name}, ${spot.address}`,
+        lat: spot.lat,
+        lng: spot.lng,
+        lon: spot.lng,
+        category: spot.category || 'Điểm chụp phổ biến',
+      })
+    }
+  }
 
   // 1. Gọi trực tiếp API proxy siêu nhạy đa nguồn /api/geocode/search (Nominatim + Photon)
   try {
@@ -573,14 +803,14 @@ export async function searchGeocodedLocations(query: string): Promise<GeocodedLo
       if (proxyRes.ok) {
         const proxyData = await proxyRes.json()
         if (Array.isArray(proxyData) && proxyData.length > 0) {
-          for (const item of proxyData.slice(0, 6)) {
+          for (const item of proxyData.slice(0, 8)) {
             const lat = parseFloat(item.lat)
             const lon = parseFloat(item.lon)
             if (isNaN(lat) || isNaN(lon)) continue
             const parts = (item.display_name || '').split(',').map((p: string) => p.trim())
             const title = item.name || parts[0] || 'Địa điểm'
             const subtitle = parts.slice(1, 4).join(', ')
-            results.push({
+            appendUniqueResult({
               name: title,
               address: subtitle || item.display_name,
               displayName: item.display_name || `${title}, ${subtitle}`,
@@ -592,7 +822,7 @@ export async function searchGeocodedLocations(query: string): Promise<GeocodedLo
           }
           if (results.length > 0) {
             clearTimeout(timeoutId)
-            return results
+            return results.slice(0, 8)
           }
         }
       }
@@ -603,6 +833,10 @@ export async function searchGeocodedLocations(query: string): Promise<GeocodedLo
     }
   } catch {
     // Controller error
+  }
+
+  if (results.length > 0) {
+    return results.slice(0, 8)
   }
 
   // 2. Fallback: Photon API (komoot) trực tiếp

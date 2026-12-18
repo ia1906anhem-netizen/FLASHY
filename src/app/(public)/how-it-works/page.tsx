@@ -94,7 +94,7 @@ export default function HowItWorksPage() {
         
         {/* Hero Section */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <Badge variant="verified" className="mb-3 px-3 py-1 text-xs">
+          <Badge variant="outline" className="mb-3 px-3 py-1 text-xs bg-rose-50 text-rose-800 border-rose-200">
             Quy trình minh bạch & Tiện lợi
           </Badge>
           <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-4">
@@ -141,34 +141,34 @@ export default function HowItWorksPage() {
                 transition={{ duration: 0.3, delay: idx * 0.1 }}
                 className="flex"
               >
-                <Card className="rounded-3xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:shadow-xl hover:border-violet-300 transition-all duration-300 relative overflow-hidden group">
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-violet-50 rounded-bl-full -mr-6 -mt-6 group-hover:scale-110 transition-transform duration-300 pointer-events-none" />
+                <Card className="rounded-3xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:shadow-xl hover:border-slate-300 transition-all duration-300 relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 w-24 h-24 bg-slate-100 rounded-bl-full -mr-6 -mt-6 group-hover:scale-110 transition-transform duration-300 pointer-events-none" />
                   
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <div className="w-12 h-12 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center shadow-sm">
+                      <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center shadow-sm">
                         <Icon className="w-6 h-6" />
                       </div>
-                      <span className="text-3xl font-black text-slate-200 group-hover:text-violet-300 transition-colors">
+                      <span className="text-3xl font-black text-slate-500 group-hover:text-slate-700 transition-colors">
                         {s.step}
                       </span>
                     </div>
 
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-violet-600 bg-violet-50 px-2.5 py-0.5 rounded-full inline-block mb-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full inline-block mb-2">
                       {s.badge}
                     </span>
 
-                    <h3 className="text-lg font-black text-slate-900 mb-2 leading-snug">
+                    <h2 className="text-lg font-black text-slate-900 mb-2 leading-snug text-balance">
                       {s.title}
-                    </h3>
+                    </h2>
 
-                    <p className="text-xs text-slate-600 leading-relaxed mb-4">
+                    <p className="text-xs text-slate-600 leading-relaxed mb-4 text-pretty">
                       {s.desc}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 text-[11px] font-semibold text-slate-500 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                  <div className="pt-4 border-t border-slate-100 text-xs font-semibold text-slate-600 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
                     Bước {s.step} hoàn tất tự động
                   </div>
                 </Card>
@@ -181,13 +181,13 @@ export default function HowItWorksPage() {
         <div className="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm mb-16">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <div>
-              <span className="text-xs font-bold text-violet-600 uppercase tracking-wider bg-violet-50 px-3 py-1 rounded-full">
+              <span className="text-xs font-bold text-rose-700 uppercase tracking-wider bg-rose-50 px-3 py-1 rounded-full">
                 Bảo vệ tài chính & Quyền lợi
               </span>
               <h2 className="text-2xl md:text-4xl font-black text-slate-900 mt-3 mb-4">
                 Cơ Chế Ký Quỹ Escrow 48 Giờ Hoạt Động Như Thế Nào?
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed mb-6">
+              <p className="text-sm text-slate-600 leading-relaxed mb-6 text-pretty">
                 Để giải quyết tình trạng khách sợ chuyển cọc bị mất tiền, còn thợ sợ chụp xong bị bùng công, FLASHY đóng vai trò trọng tài trung gian độc lập.
               </p>
 
@@ -197,28 +197,28 @@ export default function HowItWorksPage() {
                     1
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">Tiền cọc được khóa an toàn</h4>
-                    <p className="text-xs text-slate-500">Khách thanh toán qua cổng điện tử, số tiền nằm trong tài khoản ký quỹ được giám sát.</p>
+                    <h3 className="font-bold text-slate-900 text-sm">Tiền cọc được khóa an toàn</h3>
+                    <p className="text-xs text-slate-600">Khách thanh toán qua cổng điện tử, số tiền nằm trong tài khoản ký quỹ được giám sát.</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold text-xs mt-0.5 flex-shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold text-xs mt-0.5 flex-shrink-0">
                     2
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">Đồng hồ 48 giờ bắt đầu sau khi giao ảnh</h4>
-                    <p className="text-xs text-slate-500">Chỉ sau khi thợ tải đủ file ảnh lên hệ thống, thời gian 48 giờ kiểm duyệt của khách mới bắt đầu tính.</p>
+                    <h3 className="font-bold text-slate-900 text-sm">Đồng hồ 48 giờ bắt đầu sau khi giao ảnh</h3>
+                    <p className="text-xs text-slate-600">Chỉ sau khi thợ tải đủ file ảnh lên hệ thống, thời gian 48 giờ kiểm duyệt của khách mới bắt đầu tính.</p>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-xs mt-0.5 flex-shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs mt-0.5 flex-shrink-0">
                     3
                   </div>
                   <div>
-                    <h4 className="font-bold text-slate-900 text-sm">Khách duyệt ảnh hoặc mở khiếu nại</h4>
-                    <p className="text-xs text-slate-500">Nếu ảnh đạt yêu cầu, khách bấm Duyệt. Nếu có sự cố (thợ đến trễ, thiếu file), khiếu nại sẽ lập tức đóng băng giải ngân để Admin hỗ trợ.</p>
+                    <h3 className="font-bold text-slate-900 text-sm">Khách duyệt ảnh hoặc mở khiếu nại</h3>
+                    <p className="text-xs text-slate-600">Nếu ảnh đạt yêu cầu, khách bấm Duyệt. Nếu có sự cố (thợ đến trễ, thiếu file), khiếu nại sẽ lập tức đóng băng giải ngân để Admin hỗ trợ.</p>
                   </div>
                 </div>
               </div>
@@ -226,43 +226,43 @@ export default function HowItWorksPage() {
 
             {/* Visual Escrow Diagram */}
             <div className="bg-slate-900 rounded-3xl p-6 md:p-8 text-white">
-              <div className="text-xs font-bold uppercase tracking-wider text-violet-400 mb-4 flex items-center justify-between">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-300 mb-4 flex items-center justify-between">
                 <span>Dòng Chuyển Tiền Escrow</span>
-                <span className="text-emerald-400">● Tự động hóa</span>
+                <span className="text-emerald-400 inline-flex items-center justify-center leading-none">● Tự động hóa</span>
               </div>
 
               <div className="space-y-4 text-xs">
-                <div className="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center font-bold">KH</div>
+                <div className="pb-4 border-b border-slate-700/60 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-pink-500/20 text-pink-300 flex items-center justify-center font-bold">KH</div>
                     <div>
                       <p className="font-bold text-white">Khách hàng đặt cọc</p>
-                      <p className="text-slate-400 text-[10px]">Ví MoMo / ZaloPay / Ngân hàng</p>
+                      <p className="text-slate-300 text-xs">Ví MoMo / ZaloPay / Ngân hàng</p>
                     </div>
                   </div>
                   <span className="font-black text-emerald-400">100% Cọc</span>
                 </div>
 
                 <div className="flex justify-center">
-                  <span className="text-slate-500 text-xs font-bold">↓ Khóa trong Escrow</span>
+                  <span className="text-slate-300 text-xs font-bold">↓ Khóa trong Escrow</span>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-violet-900/60 to-purple-900/60 border border-violet-500/40 text-center">
-                  <ShieldCheck className="w-6 h-6 text-violet-400 mx-auto mb-1" />
+                <div className="pb-4 border-b border-slate-700/60 text-center">
+                  <ShieldCheck className="w-6 h-6 text-emerald-400 mx-auto mb-1" />
                   <p className="font-black text-white text-sm">Ký Quỹ FLASHY Giữ Tiền</p>
-                  <p className="text-violet-200 text-[11px] mt-0.5">Thời gian kiểm tra: 48 Giờ</p>
+                  <p className="text-slate-200 text-xs mt-0.5">Thời gian kiểm tra: 48 Giờ</p>
                 </div>
 
                 <div className="flex justify-center">
-                  <span className="text-slate-500 text-xs font-bold">↓ Sau khi khách duyệt ảnh</span>
+                  <span className="text-slate-300 text-xs font-bold">↓ Sau khi khách duyệt ảnh</span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center font-bold">THỢ</div>
+                <div className="pt-1 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-slate-700 text-slate-100 flex items-center justify-center font-bold">THỢ</div>
                     <div>
                       <p className="font-bold text-white">Nhiếp ảnh gia nhận thù lao</p>
-                      <p className="text-slate-400 text-[10px]">Chuyển khoản trực tiếp vào tài khoản</p>
+                      <p className="text-slate-300 text-xs">Chuyển khoản trực tiếp vào tài khoản</p>
                     </div>
                   </div>
                   <span className="font-black text-emerald-400">Giải ngân</span>

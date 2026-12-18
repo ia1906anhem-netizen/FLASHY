@@ -15,11 +15,11 @@ export async function GET(request: Request) {
 
     // Gọi đồng thời cả 2 Provider Geocoding lớn nhất hoàn toàn FREE
     const [nominatimRes, photonRes] = await Promise.allSettled([
-      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=5&countrycodes=vn`, {
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=8&countrycodes=vn&accept-language=vi`, {
         headers: { 'User-Agent': 'FLASHY-App-Search/1.0', 'Accept-Language': 'vi' },
         signal: AbortSignal.timeout(5000),
       }).then(r => r.json()),
-      fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6&lang=en&lat=10.7769&lon=106.7009`, {
+      fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=8&lang=en&lat=10.7769&lon=106.7009`, {
         signal: AbortSignal.timeout(5000),
       }).then(r => r.json())
     ]);
@@ -33,7 +33,10 @@ export async function GET(request: Request) {
         display_name: item.display_name,
         name: item.name || item.display_name?.split(',')[0]?.trim() || 'Địa điểm',
         lat: parseFloat(item.lat),
-        lon: parseFloat(item.lon)
+        lon: parseFloat(item.lon),
+        type: item.type || item.class || '',
+        osmClass: item.class || '',
+        isVietnam: true,
       })));
     }
 
@@ -48,12 +51,13 @@ export async function GET(request: Request) {
           name: p.name || nameParts[0] || 'Địa điểm',
           lat: f.geometry.coordinates[1],
           lon: f.geometry.coordinates[0],
+          type: p.osm_value || p.osm_key || '',
+          osmClass: p.osm_key || '',
           isVietnam: (p.country || '').toLowerCase().includes('vietnam') || (p.country || '').toLowerCase().includes('việt nam')
         };
       });
-      // Ưu tiên các địa điểm tại Việt Nam
-      photonItems.sort((a: any, b: any) => (b.isVietnam ? 1 : 0) - (a.isVietnam ? 1 : 0));
-      results.push(...photonItems);
+      // Lọc ưu tiên các địa điểm tại Việt Nam
+      results.push(...photonItems.filter((item: any) => item.isVietnam));
     }
 
     // Loại bỏ các địa điểm trùng lặp gần tọa độ nhau
@@ -65,7 +69,37 @@ export async function GET(request: Request) {
       ))
     );
 
-    return NextResponse.json(uniqueResults.slice(0, 6));
+    const getPriorityScore = (item: any): number => {
+      const type = String(item.type || '').toLowerCase();
+      const osmClass = String(item.osmClass || '').toLowerCase();
+      const text = `${item.name || ''} ${item.display_name || ''}`.toLowerCase();
+
+      let score = 0;
+      if (['city', 'town', 'administrative', 'province', 'municipality'].includes(type) || osmClass === 'boundary') {
+        score += 100;
+      } else if (['village', 'suburb', 'quarter', 'neighbourhood', 'district', 'island'].includes(type) || osmClass === 'place') {
+        score += 75;
+      } else if (['tourism', 'attraction', 'park', 'beach', 'landmark', 'historic', 'leisure'].includes(type) || ['tourism', 'leisure'].includes(osmClass)) {
+        score += 60;
+      } else if (osmClass === 'amenity') {
+        score += 40;
+      }
+
+      if (
+        ['motorway', 'motorway_link', 'trunk', 'trunk_link', 'road', 'highway'].includes(type) ||
+        osmClass === 'highway' ||
+        text.includes('expressway') ||
+        text.includes('cao tốc')
+      ) {
+        score -= 120;
+      }
+
+      return score;
+    };
+
+    uniqueResults.sort((a, b) => getPriorityScore(b) - getPriorityScore(a));
+
+    return NextResponse.json(uniqueResults.slice(0, 8));
   } catch (error) {
     console.error('Geocode search error:', error);
     return NextResponse.json([]);

@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -8,6 +9,7 @@ import {
   Users,
   ShieldCheck,
   Calendar,
+  Landmark,
   Lock,
   AlertTriangle,
   BarChart3,
@@ -20,6 +22,7 @@ import {
   FileText
 } from 'lucide-react'
 import { RoleSwitcher } from '@/components/shared/role-switcher'
+import { getStoredBookings } from '@/lib/data/booking-store'
 
 const ADMIN_NAV_ITEMS = [
   {
@@ -45,6 +48,12 @@ const ADMIN_NAV_ITEMS = [
     label: 'Đơn chụp & Lịch hẹn',
     icon: Calendar,
     badgeColor: 'text-pink-400',
+  },
+  {
+    href: '/admin/deposits',
+    label: 'Duyệt đặt cọc',
+    icon: Landmark,
+    badgeColor: 'text-emerald-400',
   },
   {
     href: '/admin/escrow',
@@ -120,6 +129,23 @@ export default function AdminLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
+  const [pendingDepositsCount, setPendingDepositsCount] = useState(0)
+
+  useEffect(() => {
+    const syncPendingDeposits = () => {
+      const count = getStoredBookings().filter((b) => b.status === 'PENDING_CONFIRMATION').length
+      setPendingDepositsCount(count)
+    }
+    syncPendingDeposits()
+    window.addEventListener('flashy_bookings_updated', syncPendingDeposits)
+    window.addEventListener('flashy_admin_updated', syncPendingDeposits)
+    window.addEventListener('storage', syncPendingDeposits)
+    return () => {
+      window.removeEventListener('flashy_bookings_updated', syncPendingDeposits)
+      window.removeEventListener('flashy_admin_updated', syncPendingDeposits)
+      window.removeEventListener('storage', syncPendingDeposits)
+    }
+  }, [])
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col md:flex-row">
@@ -128,12 +154,12 @@ export default function AdminLayout({
         <div>
           {/* Brand */}
           <Link href="/" className="flex items-center gap-2.5 px-2 py-3 mb-6 group">
-            <div className="w-9 h-9 rounded-xl bg-violet-600 flex items-center justify-center text-white shadow-md shadow-violet-900/50 group-hover:scale-105 transition-transform">
+            <div className="w-9 h-9 rounded-xl bg-violet-600 flex items-center justify-center text-white shadow-none group-hover:scale-105 transition-transform">
               <Camera className="w-5 h-5" />
             </div>
             <div>
               <span className="text-lg font-black text-white tracking-tight">FLASHY Admin</span>
-              <span className="text-[10px] text-amber-400 block -mt-1 font-bold">Control Panel</span>
+              <span className="text-xs text-amber-400 block -mt-0.5 font-bold">Control Panel</span>
             </div>
           </Link>
 
@@ -154,20 +180,29 @@ export default function AdminLayout({
                   href={item.href}
                   className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 ${
                     isActive
-                      ? 'bg-gradient-to-r from-violet-600 via-indigo-600 to-violet-700 text-white font-bold shadow-lg shadow-violet-950/60 ring-1 ring-violet-400/50 border-l-[3.5px] border-l-amber-400 pl-2.5 translate-x-1'
-                      : 'text-slate-400 font-medium hover:bg-slate-800/80 hover:text-slate-100 hover:translate-x-1'
+                      ? 'bg-white/10 text-white font-bold'
+                      : 'text-slate-300 font-medium hover:bg-slate-800/80 hover:text-slate-100'
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 flex-shrink-0 transition-colors ${
                       isActive
-                        ? 'text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.7)]'
+                        ? 'text-white'
                         : item.badgeColor
                     }`}
                   />
-                  <span className="flex-1 truncate">{item.label}</span>
-                  {isActive && (
-                    <span className="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.9)] flex-shrink-0 animate-pulse" />
+                  <span className="flex-1 truncate">
+                    {item.href === '/admin/deposits' && pendingDepositsCount > 0
+                      ? `${item.label} (${pendingDepositsCount})`
+                      : item.label}
+                  </span>
+                  {item.href === '/admin/deposits' && pendingDepositsCount > 0 && (
+                    <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950 flex-shrink-0">
+                      {pendingDepositsCount}
+                    </span>
+                  )}
+                  {isActive && !(item.href === '/admin/deposits' && pendingDepositsCount > 0) && (
+                    <span className="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" />
                   )}
                 </Link>
               )
@@ -176,13 +211,13 @@ export default function AdminLayout({
         </div>
 
         {/* Footer info */}
-        <div className="pt-4 border-t border-slate-800 text-[11px] text-slate-500 space-y-2 mt-6">
+        <div className="pt-4 border-t border-slate-800 text-xs text-slate-300 space-y-2 mt-6">
           <RoleSwitcher currentRole="ADMIN" />
           <div>
-            <p className="font-bold text-slate-400">Admin Session Active</p>
-            <p className="mt-0.5">Audit Logging: Enabled</p>
+            <p className="font-bold text-slate-200">Admin Session Active</p>
+            <p className="mt-0.5 text-xs text-slate-300">Audit Logging: Enabled</p>
           </div>
-          <Link href="/" className="text-violet-400 hover:underline block pt-1 font-medium">
+          <Link href="/" className="text-violet-300 hover:underline block pt-1 font-medium">
             ← Thoát về trang chủ
           </Link>
         </div>

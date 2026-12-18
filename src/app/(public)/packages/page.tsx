@@ -42,13 +42,13 @@ export default function PackagesPage() {
         
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <Badge variant="verified" className="mb-3 px-3 py-1 text-xs">
+          <Badge variant="outline" className="mb-3 px-3 py-1 text-xs bg-rose-50 text-rose-800 border-rose-200">
             Bảng giá minh bạch 100% • Không phí ẩn
           </Badge>
-          <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-4">
+          <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-4 text-balance">
             Các Gói Dịch Vụ Chụp Ảnh FLASHY
           </h1>
-          <p className="text-base text-slate-600 leading-relaxed">
+          <p className="text-base text-slate-600 leading-relaxed max-w-2xl mx-auto text-balance">
             Danh mục 4 gói dịch vụ chụp ảnh tiêu chuẩn được định vị rõ ràng từ điện thoại Flagship check-in nhanh đến gói Signature trọn gói Makeup. Giá niêm yết minh bạch, bảo vệ quyền lợi với Escrow 48h.
           </p>
         </div>
@@ -75,12 +75,12 @@ export default function PackagesPage() {
         </div>
 
         {/* Add-ons Services Section */}
-        <div className="bg-white rounded-3xl p-8 md:p-10 border border-slate-200 shadow-sm mb-16">
+        <div className="bg-transparent border-0 shadow-none p-0 mb-16">
           <div className="max-w-2xl mb-8">
-            <span className="text-xs font-bold text-violet-600 uppercase tracking-wider bg-violet-50 px-2.5 py-1 rounded-md">
+            <span className="text-xs font-bold text-rose-700 uppercase tracking-wider bg-rose-50 px-2.5 py-1 rounded-md">
               Dịch vụ cộng thêm (Add-ons)
             </span>
-            <h2 className="text-2xl md:text-3xl font-black text-slate-900 mt-2">
+            <h2 className="text-2xl md:text-3xl font-black text-slate-900 mt-2 text-balance">
               Nâng Tầm Buổi Chụp Của Bạn
             </h2>
             <p className="text-sm text-slate-600 mt-1">
@@ -90,13 +90,15 @@ export default function PackagesPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {DEMO_ADDONS.map((addon) => (
-              <div key={addon.id} className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-violet-300 transition-colors">
-                <div className="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center mb-3">
-                  <PlusCircle className="w-5 h-5" />
+              <div key={addon.id} className="p-5 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 shadow-sm transition-colors">
+                <div className="flex items-center gap-3 mb-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center flex-shrink-0">
+                    <PlusCircle className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-sm text-balance">{addon.name}</h3>
                 </div>
-                <h4 className="font-bold text-slate-900 text-sm mb-1">{addon.name}</h4>
-                <p className="text-xs text-slate-500 mb-3">{addon.description}</p>
-                <div className="font-black text-violet-700 text-base">
+                <p className="text-xs text-slate-600 mb-3">{addon.description}</p>
+                <div className="font-black text-slate-900 text-base">
                   +{formatVND(addon.price)}
                 </div>
               </div>
@@ -107,39 +109,39 @@ export default function PackagesPage() {
         {/* CP3 Comparison Table */}
         <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm mb-16 overflow-x-auto">
           <div className="mb-6">
-            <span className="text-xs font-bold text-violet-600 uppercase tracking-wider bg-violet-50 px-2.5 py-1 rounded-md">
+            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider bg-slate-100 px-2.5 py-1 rounded-md">
               Bảng so sánh chi tiết
             </span>
-            <h2 className="text-2xl md:text-3xl font-black text-slate-900 mt-2">
-              So Sánh Đầy Đủ Quyền Lợi 4 Gói Tiêu Chuẩn CP3
+            <h2 className="text-2xl md:text-3xl font-black text-slate-900 mt-2 text-balance">
+              So Sánh Đầy Đủ Quyền Lợi 4 Gói Tiêu Chuẩn
             </h2>
           </div>
 
           <table className="w-full text-left text-xs min-w-[760px]">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider text-[11px]">
+              <tr className="border-b border-slate-200 text-slate-600 uppercase tracking-wider text-[11px]">
                 <th className="pb-3 font-bold w-1/5">Tiêu chí</th>
                 <th className="pb-3 font-bold text-emerald-700 w-1/5">
                   1. FLASHY EXPRESS
                 </th>
-                <th className="pb-3 font-bold text-violet-600 w-1/5">
+                <th className="pb-3 font-bold text-rose-700 w-1/5">
                   2. FLASHY CASUAL 🔥
                 </th>
                 <th className="pb-3 font-bold text-indigo-600 w-1/5">
                   3. FLASHY PRO ⭐
                 </th>
-                <th className="pb-3 font-bold text-amber-600 w-1/5">
+                <th className="pb-3 font-bold text-amber-800 w-1/5">
                   4. FLASHY SIGNATURE 👑
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
               <tr>
-                <td className="py-3.5 font-bold text-slate-900">Giá niêm yết</td>
-                <td className="py-3.5 font-black text-emerald-600 text-sm">350.000 VNĐ</td>
-                <td className="py-3.5 font-black text-violet-600 text-sm">800.000 VNĐ</td>
+                <td className="py-3.5 font-bold text-slate-900 relative -left-[1px]">Giá niêm yết</td>
+                <td className="py-3.5 font-black text-emerald-700 text-sm">350.000 VNĐ</td>
+                <td className="py-3.5 font-black text-rose-700 text-sm">800.000 VNĐ</td>
                 <td className="py-3.5 font-black text-indigo-600 text-sm">1.500.000 VNĐ</td>
-                <td className="py-3.5 font-black text-amber-600 text-sm">3.200.000 VNĐ</td>
+                <td className="py-3.5 font-black text-amber-800 text-sm">3.200.000 VNĐ</td>
               </tr>
               <tr>
                 <td className="py-3.5 font-bold text-slate-900">Thiết bị sử dụng</td>
@@ -180,17 +182,17 @@ export default function PackagesPage() {
               </tr>
               <tr>
                 <td className="py-3.5 font-bold text-slate-900">Hạn trả ảnh</td>
-                <td className="py-3.5 font-bold text-emerald-600">
+                <td className="py-3.5 font-bold text-emerald-700">
                   Bàn giao ngay tại chỗ / AirDrop / Link Drive trong ngày
                 </td>
-                <td className="py-3.5 font-semibold text-violet-700">
-                  3 – 5 ngày làm việc qua Cloud
+                <td className="py-3.5 font-semibold text-rose-700">
+                  File gốc trong 24h • Ảnh hoàn thiện sau 2 - 3 ngày qua Cloud
                 </td>
                 <td className="py-3.5 font-semibold text-indigo-700">
-                  5 – 7 ngày làm việc qua Cloud
+                  File gốc trong 24 - 48h • Ảnh hoàn thiện sau 5 - 7 ngày qua Cloud
                 </td>
                 <td className="py-3.5 font-semibold text-amber-700">
-                  7 – 10 ngày làm việc qua Cloud
+                  File gốc trong 24h • Ảnh hoàn thiện sau 7 - 10 ngày qua Cloud
                 </td>
               </tr>
               <tr>
@@ -229,7 +231,7 @@ export default function PackagesPage() {
                   <Button
                     size="sm"
                     onClick={() => handleOpenBooking(DEMO_PACKAGES[0])}
-                    className="rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white h-9"
+                    className="rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white h-9"
                   >
                     Đặt gói này
                   </Button>
@@ -238,7 +240,7 @@ export default function PackagesPage() {
                   <Button
                     size="sm"
                     onClick={() => handleOpenBooking(DEMO_PACKAGES[1])}
-                    className="rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white h-9"
+                    className="rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white h-9"
                   >
                     Đặt gói này
                   </Button>
@@ -256,7 +258,7 @@ export default function PackagesPage() {
                   <Button
                     size="sm"
                     onClick={() => handleOpenBooking(DEMO_PACKAGES[3])}
-                    className="rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white h-9"
+                    className="rounded-xl text-xs font-bold bg-amber-700 hover:bg-amber-800 text-white h-9"
                   >
                     Đặt gói này
                   </Button>
@@ -267,13 +269,13 @@ export default function PackagesPage() {
         </div>
 
         {/* Escrow Guarantee Callout */}
-        <div className="bg-gradient-to-r from-violet-900 via-indigo-900 to-slate-900 rounded-3xl p-8 md:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-8">
+        <div className="bg-slate-900 rounded-3xl p-8 md:p-12 text-white flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="max-w-xl">
-            <div className="flex items-center gap-2 text-violet-300 font-bold text-xs uppercase tracking-wider mb-2">
-              <ShieldCheck className="w-5 h-5 text-violet-400" />
+            <div className="flex items-center gap-2 text-emerald-300 font-bold text-xs uppercase tracking-wider mb-2">
+              <ShieldCheck className="w-5 h-5 text-emerald-400" />
               Chính sách bảo vệ khách hàng 100%
             </div>
-            <h3 className="text-2xl md:text-3xl font-black mb-3">
+            <h3 className="text-2xl md:text-3xl font-black mb-3 text-balance">
               Yên Tâm Đặt Lịch Với Cơ Chế Giữ Tiền 48 Giờ
             </h3>
             <p className="text-sm text-slate-300 leading-relaxed">

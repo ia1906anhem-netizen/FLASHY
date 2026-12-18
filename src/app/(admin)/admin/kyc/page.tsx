@@ -82,18 +82,18 @@ export default function AdminKycPage() {
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
             Kiểm Duyệt Định Danh Nhiếp Ảnh Gia (KYC)
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Quy trình thẩm định hồ sơ theo Nghị định TMĐT • Không công khai tài liệu nhận diện nhạy cảm
           </p>
         </div>
-        <div className="text-xs font-semibold text-slate-500 bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-sm">
-          Chờ duyệt: <span className="font-bold text-amber-600">{applications.filter((a) => a.status === 'PENDING_REVIEW').length}</span> / {applications.length} hồ sơ
+        <div className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-sm">
+          Chờ duyệt: <span className="font-bold text-amber-800">{applications.filter((a) => a.status === 'PENDING_REVIEW').length}</span> / {applications.length} hồ sơ
         </div>
       </div>
 
       {/* KYC Alert Disclaimer */}
       <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-3">
-        <ShieldCheck className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+        <ShieldCheck className="w-5 h-5 text-amber-600 mt-0.5 -translate-y-[3.3px] flex-shrink-0" />
         <div>
           <p className="font-bold">Quy trình thẩm định KYC trực tiếp:</p>
           <p className="text-amber-800 leading-relaxed mt-0.5">
@@ -109,8 +109,8 @@ export default function AdminKycPage() {
             <div className="w-12 h-12 mx-auto rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mb-3">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-bold text-slate-800">Chưa có hồ sơ KYC nào cần xử lý (Clean Slate)</h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+            <h2 className="text-sm font-bold text-slate-800">Chưa có hồ sơ KYC nào cần xử lý (Clean Slate)</h2>
+            <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
               Hệ thống hiện không có hồ sơ xác minh danh tính nào tồn đọng. Khi nhiếp ảnh gia đăng ký và gửi hồ sơ CCCD/thiết bị, danh sách sẽ xuất hiện tại đây.
             </p>
           </Card>

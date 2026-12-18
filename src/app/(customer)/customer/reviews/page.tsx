@@ -24,13 +24,13 @@ function StarRating({ value }: { value: number }) {
   )
 }
 
-import { getStoredBookings } from '@/lib/data/booking-store'
+import { getBookingsForCurrentCustomer } from '@/lib/data/booking-store'
 
 export default function CustomerReviewsPage() {
   const [reviews, setReviews] = useState<any[]>([])
 
   useEffect(() => {
-    const bookings = getStoredBookings()
+    const bookings = getBookingsForCurrentCustomer()
     const reviewedBookings = bookings
       .filter((b) => b.review)
       .map((b) => ({

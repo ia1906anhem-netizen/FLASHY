@@ -34,7 +34,7 @@ export default function AdminSettingsPage() {
         <h1 className="text-2xl font-black text-slate-900 tracking-tight">
           Cài Đặt Hệ Thống & Kiểm Tra Pháp Lý
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-slate-600 mt-0.5">
           Tham số cốt lõi của nền tảng và danh mục hồ sơ tuân thủ pháp luật Việt Nam
         </p>
       </div>
@@ -49,10 +49,10 @@ export default function AdminSettingsPage() {
       {/* Booking Parameters Form */}
       <form onSubmit={handleSave} className="space-y-6">
         <Card className="rounded-3xl border-slate-200 bg-white p-6 md:p-8 shadow-sm">
-          <h3 className="font-bold text-slate-900 text-base mb-4 flex items-center gap-2">
+          <h2 className="font-bold text-slate-900 text-base mb-4 flex items-center gap-2">
             <Clock className="w-4 h-4 text-violet-600" />
-            Tham Số Giao Dịch & Ký Quỹ Escrow
-          </h3>
+            Tham Số Giao Dịch &amp; Ký Quỹ Escrow
+          </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 text-xs">
             <div>
@@ -65,7 +65,7 @@ export default function AdminSettingsPage() {
                 onChange={(e) => setDepositPct(e.target.value)}
                 className="rounded-xl h-10 font-bold"
               />
-              <p className="text-[11px] text-slate-400 mt-1">Mặc định: 30% giá trị gói</p>
+              <p className="text-xs text-slate-600 mt-1">Mặc định: 30% giá trị gói</p>
             </div>
 
             <div>
@@ -78,7 +78,7 @@ export default function AdminSettingsPage() {
                 onChange={(e) => setReviewHours(e.target.value)}
                 className="rounded-xl h-10 font-bold"
               />
-              <p className="text-[11px] text-slate-400 mt-1">Mặc định chuẩn Escrow: 48 Giờ</p>
+              <p className="text-xs text-slate-600 mt-1">Mặc định chuẩn Escrow: 48 Giờ</p>
             </div>
           </div>
 
@@ -92,17 +92,17 @@ export default function AdminSettingsPage() {
 
       {/* Ministry of Industry and Trade & Legal Compliance Checklist (Section 17) */}
       <Card className="rounded-3xl border-slate-200 bg-white p-6 md:p-8 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-emerald-600" />
-            <h3 className="font-bold text-slate-900 text-base">Danh Mục Hồ Sơ Pháp Lý Sàn TMĐT (online.gov.vn)</h3>
+            <ShieldCheck className="w-5 h-5 text-emerald-700" />
+            <h2 className="font-bold text-slate-900 text-base">Danh Mục Hồ Sơ Pháp Lý Sàn TMĐT (online.gov.vn)</h2>
           </div>
-          <Badge variant="outline" className="border-amber-400 text-amber-700 text-[10px]">
+          <Badge variant="outline" className="border-amber-400 text-amber-800 text-xs">
             Chuẩn bị thủ tục Bộ Công Thương
           </Badge>
         </div>
 
-        <div className="space-y-3 text-xs">
+        <div className="divide-y divide-slate-200 text-xs">
           {[
             {
               title: 'Đăng ký Đề án cung cấp dịch vụ Sàn Thương mại điện tử',
@@ -129,12 +129,12 @@ export default function AdminSettingsPage() {
               done: false
             }
           ].map((item, idx) => (
-            <div key={idx} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div key={idx} className="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-4">
               <div>
                 <p className="font-bold text-slate-900">{item.title}</p>
-                <p className="text-[11px] text-slate-500 mt-0.5">{item.authority}</p>
+                <p className="text-xs text-slate-600 mt-0.5">{item.authority}</p>
               </div>
-              <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+              <span className={`px-2.5 py-1 rounded-full text-xs font-bold flex-shrink-0 ${
                 item.done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
               }`}>
                 {item.status}

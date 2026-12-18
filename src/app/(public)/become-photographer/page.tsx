@@ -33,7 +33,7 @@ export default function BecomePhotographerPage() {
         
         {/* Hero */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <Badge variant="verified" className="mb-3 px-3 py-1 text-xs">
+          <Badge variant="outline" className="mb-3 px-3 py-1 text-xs bg-rose-50 text-rose-800 border-rose-200">
             Dành cho Freelance Photographers & Sinh viên Nhiếp ảnh
           </Badge>
           <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.3] md:leading-[1.3] mb-4">
@@ -45,7 +45,7 @@ export default function BecomePhotographerPage() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link href="/register?role=photographer">
-              <Button className="h-12 px-8 bg-brand hover:opacity-90 rounded-2xl font-bold text-sm shadow-xl shadow-violet-500/20">
+              <Button className="h-12 px-8 bg-brand hover:opacity-90 rounded-2xl font-bold text-sm shadow-[0_4px_14px_rgba(15,23,42,0.12)]">
                 Đăng ký làm thợ chụp ngay
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
@@ -61,30 +61,36 @@ export default function BecomePhotographerPage() {
         {/* Benefits Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
           <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm hover:shadow-lg transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-violet-100 text-violet-700 flex items-center justify-center mb-4">
-              <Coins className="w-6 h-6" />
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center flex-shrink-0">
+                <Coins className="w-5 h-5" />
+              </div>
+              <h2 className="text-xl font-bold text-slate-900 text-balance">Thù Lao 85% + 100% Add-on</h2>
             </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-2">Thù Lao 85% + 100% Add-on</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Phí sàn cố định 15% trích từ giá gói gốc, thợ giữ trọn 85% thù lao + nhận 100% phụ phí Add-ons / di chuyển mà không bị trừ hoa hồng.
             </p>
           </Card>
 
           <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm hover:shadow-lg transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
-              <ShieldCheck className="w-6 h-6" />
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <h2 className="text-xl font-bold text-slate-900">Chống Bùng Kèo 100%</h2>
             </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-2">Chống Bùng Kèo 100%</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Khách hàng bắt buộc phải cọc tiền trước vào tài khoản Escrow. Nếu khách hủy muộn hoặc không đến, tiền cọc sẽ được bồi thường cho bạn theo chính sách.
             </p>
           </Card>
 
           <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm hover:shadow-lg transition-all">
-            <div className="w-12 h-12 rounded-2xl bg-pink-100 text-pink-700 flex items-center justify-center mb-4">
-              <TrendingUp className="w-6 h-6" />
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center flex-shrink-0">
+                <TrendingUp className="w-5 h-5" />
+              </div>
+              <h2 className="text-xl font-bold text-slate-900">Chủ Động Toàn Diện</h2>
             </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-2">Chủ Động Toàn Diện</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Bạn tự quyết định bảng giá, tự chọn khu vực hoạt động trong bán kính mong muốn và bật tắt trạng thái nhận lịch bất cứ lúc nào.
             </p>
@@ -92,26 +98,26 @@ export default function BecomePhotographerPage() {
         </div>
 
         {/* Interactive Earnings Calculator */}
-        <div className="bg-white rounded-3xl p-8 md:p-12 border border-slate-200 shadow-sm mb-16">
+        <div className="mb-16">
           <div className="max-w-2xl mb-8">
-            <span className="text-xs font-bold text-violet-600 uppercase tracking-wider bg-violet-50 px-3 py-1 rounded-full">
+            <span className="text-xs font-bold text-rose-700 uppercase tracking-wider bg-rose-50 px-3 py-1 rounded-full">
               Ước tính thu nhập
             </span>
             <h2 className="text-2xl md:text-3xl font-black text-slate-900 mt-3">
               Tính Toán Thu Nhập Tiềm Năng Hàng Tháng
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-600 mt-1">
               Ước tính dựa trên số buổi chụp dự kiến và mức giá trung bình gói dịch vụ bạn cung cấp.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             {/* Sliders */}
-            <div className="space-y-6">
+            <div className="space-y-6 bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
               <div>
                 <div className="flex items-center justify-between text-sm font-bold text-slate-900 mb-2">
                   <span>Số buổi chụp mỗi tuần:</span>
-                  <span className="text-violet-600 font-black text-base">{shootsPerWeek} buổi</span>
+                  <span className="text-rose-700 font-black text-base">{shootsPerWeek} buổi</span>
                 </div>
                 <input
                   type="range"
@@ -120,9 +126,9 @@ export default function BecomePhotographerPage() {
                   step="1"
                   value={shootsPerWeek}
                   onChange={(e) => setShootsPerWeek(Number(e.target.value))}
-                  className="w-full accent-violet-600 cursor-pointer"
+                  className="w-full accent-rose-600 cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                <div className="flex justify-between text-xs text-slate-600 mt-1">
                   <span>1 buổi/tuần (Bán thời gian)</span>
                   <span>20 buổi/tuần (Toàn thời gian)</span>
                 </div>
@@ -131,7 +137,7 @@ export default function BecomePhotographerPage() {
               <div>
                 <div className="flex items-center justify-between text-sm font-bold text-slate-900 mb-2">
                   <span>Giá trung bình mỗi gói:</span>
-                  <span className="text-violet-600 font-black text-base">{formatVND(avgPackagePrice)}</span>
+                  <span className="text-rose-700 font-black text-base">{formatVND(avgPackagePrice)}</span>
                 </div>
                 <input
                   type="range"
@@ -140,9 +146,9 @@ export default function BecomePhotographerPage() {
                   step="50000"
                   value={avgPackagePrice}
                   onChange={(e) => setAvgPackagePrice(Number(e.target.value))}
-                  className="w-full accent-violet-600 cursor-pointer"
+                  className="w-full accent-rose-600 cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                <div className="flex justify-between text-xs text-slate-600 mt-1">
                   <span>FLASHY EXPRESS (350k)</span>
                   <span>FLASHY SIGNATURE (3.2tr)</span>
                 </div>
@@ -150,15 +156,15 @@ export default function BecomePhotographerPage() {
             </div>
 
             {/* Income Card Result */}
-            <div className="bg-gradient-to-br from-violet-900 to-indigo-900 rounded-3xl p-8 text-white shadow-xl">
-              <p className="text-xs text-violet-200 font-semibold uppercase tracking-wider mb-1">
+            <div className="bg-slate-900 rounded-3xl p-8 text-white shadow-xl">
+              <p className="text-xs text-slate-300 font-semibold uppercase tracking-wider mb-1">
                 Thu nhập thực nhận ước tính
               </p>
               <div className="text-4xl md:text-5xl font-black text-white mb-2">
                 {formatVND(estimatedNet)}
-                <span className="text-base text-violet-300 font-normal"> / tháng</span>
+                <span className="text-base text-slate-300 font-normal"> / tháng</span>
               </div>
-              <p className="text-xs text-violet-200 mb-6 leading-relaxed">
+              <p className="text-xs text-slate-300 mb-6 leading-relaxed">
                 Sau khi trừ phí sàn FLASHY cố định 15% (thợ nhận 85% giá gói + 100% phụ phí Add-ons / di chuyển).
               </p>
 
@@ -176,7 +182,7 @@ export default function BecomePhotographerPage() {
           <h2 className="text-2xl md:text-3xl font-black text-slate-900 mb-2">
             4 Bước Đơn Giản Để Bắt Đầu
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Quy trình xét duyệt nhanh chóng trong vòng 24 giờ làm việc
           </p>
         </div>
@@ -189,11 +195,11 @@ export default function BecomePhotographerPage() {
             { num: '4', title: 'Nhận Đơn & Đi Chụp', desc: 'Bật trạng thái sẵn sàng để nhận thông báo đơn mới' },
           ].map((item) => (
             <div key={item.num} className="p-5 rounded-2xl bg-white border border-slate-200 text-center">
-              <div className="w-10 h-10 rounded-full bg-violet-100 text-violet-700 font-black text-sm flex items-center justify-center mx-auto mb-3">
+              <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-900 font-black text-sm flex items-center justify-center mx-auto mb-3">
                 {item.num}
               </div>
-              <h4 className="font-bold text-slate-900 text-sm mb-1">{item.title}</h4>
-              <p className="text-xs text-slate-500">{item.desc}</p>
+              <h3 className="font-bold text-slate-900 text-sm mb-1">{item.title}</h3>
+              <p className="text-xs text-slate-600 text-pretty">{item.desc}</p>
             </div>
           ))}
         </div>

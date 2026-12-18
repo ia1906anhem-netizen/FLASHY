@@ -25,7 +25,7 @@ const NAV_ITEMS = [
     href: '/photographer/dashboard',
     label: 'Tổng quan Studio',
     icon: LayoutDashboard,
-    iconColor: 'text-violet-400',
+    iconColor: 'text-rose-400',
   },
   {
     href: '/photographer/bookings',
@@ -61,7 +61,7 @@ const NAV_ITEMS = [
     href: '/photographer/withdrawals',
     label: 'Yêu cầu rút tiền',
     icon: ShieldCheck,
-    iconColor: 'text-violet-400',
+    iconColor: 'text-rose-400',
   },
   {
     href: '/photographer/achievements',
@@ -114,7 +114,7 @@ export function PhotographerSidebar() {
           </div>
           <div>
             <span className="text-base font-black text-white tracking-tight">FLASHY Pro</span>
-            <span className="text-[9px] text-violet-400 block -mt-1 font-semibold">Photographer Studio</span>
+            <span className="text-xs text-rose-400 block -mt-0.5 font-semibold">Photographer Studio</span>
           </div>
         </Link>
         <button
@@ -148,7 +148,7 @@ export function PhotographerSidebar() {
             </div>
             <div>
               <span className="text-lg font-black text-white tracking-tight">FLASHY Pro</span>
-              <span className="text-[10px] text-violet-400 block -mt-1 font-semibold">Photographer Studio</span>
+              <span className="text-xs text-rose-400 block -mt-0.5 font-semibold">Photographer Studio</span>
             </div>
           </Link>
 
@@ -167,7 +167,7 @@ export function PhotographerSidebar() {
                   href={item.href}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-150 ${
                     isActive
-                      ? 'bg-violet-600 text-white font-semibold shadow-md shadow-violet-600/30'
+                      ? 'bg-rose-600 text-white font-semibold shadow-md shadow-rose-600/30'
                       : 'text-slate-300 hover:bg-slate-900 hover:text-white font-medium'
                   }`}
                 >
@@ -191,14 +191,14 @@ export function PhotographerSidebar() {
               className="flex items-center gap-2.5 min-w-0 group flex-1"
               title="Xem thông tin cá nhân"
             >
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+              <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-sm group-hover:scale-105 transition-transform">
                 {userName.charAt(0)}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-white text-xs truncate group-hover:text-violet-300 transition-colors">
+                <p className="font-semibold text-white text-xs truncate group-hover:text-rose-300 transition-colors">
                   {userName}
                 </p>
-                <p className="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
+                <p className="text-xs text-emerald-400 font-medium flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3 shrink-0" /> Đã duyệt KYC
                 </p>
               </div>

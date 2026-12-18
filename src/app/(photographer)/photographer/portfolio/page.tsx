@@ -76,8 +76,8 @@ export default function PhotographerPortfolioPage() {
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
             Quản Lý Album & Portfolio
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Những tác phẩm tiêu biểu hiển thị trên trang hồ sơ công khai của bạn ({photos.length} ảnh)
+          <p className="text-xs text-slate-500 mt-0.5 text-pretty">
+            Những tác phẩm tiêu biểu hiển thị trên trang hồ sơ công khai của bạn ({photos.length}{'\u00A0'}ảnh)
           </p>
         </div>
 
@@ -103,12 +103,10 @@ export default function PhotographerPortfolioPage() {
       {/* Empty State when no photos exist */}
       {isLoaded && photos.length === 0 ? (
         <div className="bg-white rounded-3xl p-10 md:p-14 border border-slate-200 text-center shadow-sm max-w-lg mx-auto">
-          <div className="w-16 h-16 rounded-3xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto mb-4">
-            <FolderOpen className="w-8 h-8" />
-          </div>
-          <h3 className="text-lg font-black text-slate-900 mb-1.5">
+          <FolderOpen className="w-8 h-8 text-slate-500 mx-auto mb-3" />
+          <h2 className="text-lg font-black text-slate-900 mb-1.5">
             Chưa có tác phẩm nào trong Portfolio
-          </h3>
+          </h2>
           <p className="text-xs text-slate-500 mb-6 leading-relaxed max-w-sm mx-auto">
             Hồ sơ portfolio đang trống. Hãy thêm các tác phẩm ấn tượng nhất của bạn để thể hiện phong cách chụp, thu hút khách hàng và gia tăng đơn đặt lịch!
           </p>

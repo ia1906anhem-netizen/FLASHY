@@ -18,7 +18,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { getStoredBookings } from '@/lib/data/booking-store'
+import { getBookingsForCurrentCustomer } from '@/lib/data/booking-store'
 
 export default function LoyaltyPage() {
   const [currentCoins, setCurrentCoins] = useState<number>(0)
@@ -29,7 +29,7 @@ export default function LoyaltyPage() {
     setCurrentCoins(coins)
 
     // Build ledger from completed bookings
-    const bookings = getStoredBookings()
+    const bookings = getBookingsForCurrentCustomer()
     const completed = bookings.filter((b) => ['ACCEPTED', 'COMPLETED'].includes(b.status))
     const ledger = completed.map((b) => ({
       id: `tx-${b.id}`,

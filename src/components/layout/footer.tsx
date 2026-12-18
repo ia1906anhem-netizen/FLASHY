@@ -19,7 +19,7 @@ export function Footer() {
               Marketplace kết nối bạn với những nhiếp ảnh gia tài năng trên khắp Việt Nam. Đặt lịch nhanh, trải nghiệm đẹp.
             </p>
             <div className="flex items-center gap-3">
-              <a href="#" aria-label="Facebook" className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-violet-600 flex items-center justify-center transition-colors duration-200 text-white">
+              <a href="#" aria-label="Facebook" className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition-colors duration-200 text-white">
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
               </a>
               <a href="#" aria-label="Instagram" className="w-9 h-9 rounded-lg bg-slate-800 hover:bg-pink-600 flex items-center justify-center transition-colors duration-200 text-white">
@@ -91,11 +91,11 @@ export function Footer() {
               </li>
             </ul>
             <div className="mt-4 p-3 rounded-xl bg-slate-800/50 border border-slate-700/50">
-              <p className="text-xs text-slate-500 mb-1 flex items-center gap-1">
+              <p className="text-xs text-slate-300 mb-1 flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-amber-400" />
                 Đăng ký kinh doanh
               </p>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-300">
                 Đang trong quá trình đăng ký với Bộ Công Thương
               </p>
             </div>
@@ -106,7 +106,7 @@ export function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-slate-800">
         <div className="container mx-auto px-4 max-w-7xl py-5">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-400">
             <p>© {new Date().getFullYear()} FLASHY. Bản quyền được bảo lưu.</p>
             <div className="flex items-center gap-4">
               <span>🇻🇳 Việt Nam</span>

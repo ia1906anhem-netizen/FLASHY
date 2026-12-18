@@ -4,6 +4,7 @@ import { useState, useMemo, Suspense } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
+import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Calendar,
@@ -34,9 +35,11 @@ import {
   Plus,
   Minus,
   Check,
-  Percent
+  Percent,
+  Copy
 } from 'lucide-react'
 import { DEMO_PACKAGES } from '@/lib/data/mock-data'
+import { VIETQR_BANK_CONFIG, buildVietQrUrl } from '@/lib/constants/payment'
 import { formatVND } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -55,6 +58,15 @@ import {
   TRAVEL_SURCHARGE_RATE_PER_KM
 } from '@/lib/geolocation'
 import { validateAndApplyVoucher } from '@/lib/utils/vouchers'
+
+const MapPicker = dynamic(() => import('@/components/shared/MapPicker'), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[320px] rounded-2xl border border-slate-200 bg-slate-100 flex items-center justify-center text-xs text-slate-600">
+      Đang tải bản đồ OpenStreetMap...
+    </div>
+  ),
+})
 
 function BookingWizardContent() {
   const params = useParams()
@@ -121,6 +133,7 @@ function BookingWizardContent() {
   const [shootingDate, setShootingDate] = useState<string>('')
   const [shootingTime, setShootingTime] = useState<string>('09:00')
   const [locationName, setLocationName] = useState<string>(queryLoc || '')
+  const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null)
   const [totalDistanceKm, setTotalDistanceKm] = useState<number>(initialDistance)
 
   // Extra distance beyond standard radius (>8km): 15.000 VNĐ / km
@@ -138,9 +151,29 @@ function BookingWizardContent() {
     setLocationName(loc)
     if (!loc.trim()) return
     const locCoords = getCoordinatesByLocation(loc)
+    setPickedCoords(locCoords)
     const dist = calculateHaversineDistance(
       locCoords.lat,
       locCoords.lng,
+      photogCoords.lat,
+      photogCoords.lng
+    )
+    setTotalDistanceKm(dist)
+    if (dist > TRAVEL_SURCHARGE_FREE_RADIUS_KM) {
+      setHasExtraDistance(true)
+      setExtraDistanceKm(Math.round((dist - TRAVEL_SURCHARGE_FREE_RADIUS_KM) * 10) / 10)
+    } else {
+      setHasExtraDistance(false)
+      setExtraDistanceKm(0)
+    }
+  }
+
+  const handleMapPick = (loc: { lat: number; lng: number; address: string }) => {
+    setLocationName(loc.address)
+    setPickedCoords({ lat: loc.lat, lng: loc.lng })
+    const dist = calculateHaversineDistance(
+      loc.lat,
+      loc.lng,
       photogCoords.lat,
       photogCoords.lng
     )
@@ -166,7 +199,22 @@ function BookingWizardContent() {
   const [voucherCode, setVoucherCode] = useState<string>('')
   const [appliedVoucher, setAppliedVoucher] = useState<any>(null)
   const [voucherError, setVoucherError] = useState<string>('')
-  const [paymentMethod, setPaymentMethod] = useState<'sandbox' | 'momo' | 'zalopay' | 'qr'>('sandbox')
+  const [paymentMethod, setPaymentMethod] = useState<'qr' | 'momo' | 'zalopay'>('qr')
+  const [copiedField, setCopiedField] = useState<string | null>(null)
+  const pendingOrderCode = useMemo(
+    () => `BK-${Math.floor(100000 + Math.random() * 900000)}`,
+    []
+  )
+
+  const handleCopyValue = (field: string, value: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(value).catch(() => {})
+    }
+    setCopiedField(field)
+    setTimeout(() => {
+      setCopiedField((prev) => (prev === field ? null : prev))
+    }, 1800)
+  }
   
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [bookingSuccess, setBookingSuccess] = useState<any>(null)
@@ -362,8 +410,11 @@ function BookingWizardContent() {
         })
       }
 
-      // Persist to store
+      // Persist to store as PENDING_CONFIRMATION (waiting for 1-tap Admin approval)
       const persistent = createPersistentBooking({
+        booking_number: pendingOrderCode,
+        status: 'PENDING_CONFIRMATION',
+        deposit_claimed_at: Date.now(),
         photographer_id: photographer.id,
         photographer_name: photographer.display_name,
         photographer_avatar: photographer.avatar_url || undefined,
@@ -466,12 +517,14 @@ function BookingWizardContent() {
             <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 animate-bounce">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <Badge variant="secondary" className="mb-2 bg-emerald-50 text-emerald-700 border border-emerald-200">Giao dịch thành công</Badge>
+            <Badge variant="secondary" className="mb-2 bg-amber-50 text-amber-800 border border-amber-200">
+              Chờ Admin xác nhận cọc
+            </Badge>
             <h2 className="text-2xl font-black text-slate-900 mb-1">
-              Đã Xác Nhận Đặt Lịch Chụp!
+              Đã Ghi Nhận Yêu Cầu Đặt Lịch!
             </h2>
-            <p className="text-xs text-slate-500 mb-6">
-              Mã lịch hẹn: <strong>#{bookingSuccess.id}</strong> • Tiền cọc đã được chuyển vào quỹ ký quỹ an toàn.
+            <p className="text-xs text-slate-600 mb-6 leading-relaxed">
+              Mã lịch hẹn: <strong>#{bookingSuccess.booking_number}</strong> • FLASHY đang kiểm tra giao dịch của bạn. Đơn hàng sẽ được khóa cọc ngay sau khi xác nhận.
             </p>
 
             <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 text-left text-xs space-y-2 mb-6">
@@ -492,7 +545,7 @@ function BookingWizardContent() {
                 <span className="font-bold text-slate-900">{bookingSuccess.location}</span>
               </div>
               <div className="flex justify-between py-1 text-emerald-700">
-                <span className="font-bold">Đã thanh toán cọc:</span>
+                <span className="font-bold">Số tiền đặt cọc (30%):</span>
                 <span className="font-black text-sm">{formatVND(bookingSuccess.deposit_amount)}</span>
               </div>
             </div>
@@ -540,7 +593,7 @@ function BookingWizardContent() {
                             <div className="flex items-start justify-between mb-2">
                               <div>
                                 <span className="text-[10px] font-bold text-violet-600 uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-violet-200">
-                                  {pkg.category || 'Gói chuẩn CP3'}
+                                  {pkg.category || 'Gói chuẩn FLASHY'}
                                 </span>
                                 <h4 className="font-black text-slate-900 text-base mt-1">{pkg.name}</h4>
                               </div>
@@ -653,6 +706,18 @@ function BookingWizardContent() {
                       onChange={handleLocationChange}
                       serviceRadiusKm={photographer.service_radius_km}
                       photographerName={photographer.display_name}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-2">
+                      Hoặc ghim trực tiếp trên bản đồ OpenStreetMap (Miễn phí)
+                    </label>
+                    <MapPicker
+                      value={pickedCoords ? { ...pickedCoords, address: locationName } : undefined}
+                      defaultCenter={photogCoords}
+                      onChange={handleMapPick}
+                      heightClassName="h-[320px]"
                     />
                   </div>
 
@@ -1166,42 +1231,129 @@ function BookingWizardContent() {
                   {/* Payment Method Selector */}
                   <div>
                     <label className="text-xs font-bold text-slate-700 block mb-2">Chọn phương thức thanh toán cọc:</label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                       {[
-                        { id: 'sandbox', label: 'Sandbox Thử Nghiệm', icon: Zap, note: 'Khuyên dùng kiểm thử' },
-                        { id: 'momo', label: 'Ví MoMo', icon: Wallet, note: 'Cổng MoMo Pay' },
-                        { id: 'zalopay', label: 'ZaloPay', icon: CreditCard, note: 'Ví điện tử' },
-                        { id: 'qr', label: 'VietQR Ngân Hàng', icon: QrCode, note: 'Chuyển khoản QR' },
+                        { id: 'qr', label: 'VietQR Ngân Hàng', icon: QrCode, note: 'Chuyển khoản QR 24/7', disabled: false },
+                        { id: 'momo', label: 'Ví MoMo', icon: Wallet, note: 'Ví điện tử MoMo', disabled: true },
+                        { id: 'zalopay', label: 'ZaloPay', icon: CreditCard, note: 'Ví điện tử ZaloPay', disabled: true },
                       ].map((pm) => {
                         const Icon = pm.icon
-                        const isSelected = paymentMethod === pm.id
+                        const isSelected = paymentMethod === pm.id && !pm.disabled
                         return (
                           <button
                             key={pm.id}
                             type="button"
-                            onClick={() => setPaymentMethod(pm.id as any)}
-                            className={`p-3 rounded-2xl border text-left transition-all ${
-                              isSelected
+                            disabled={pm.disabled}
+                            onClick={() => {
+                              if (!pm.disabled) setPaymentMethod(pm.id as 'qr')
+                            }}
+                            className={`relative p-3.5 rounded-2xl border text-left transition-all ${
+                              pm.disabled
+                                ? 'border-slate-200 bg-slate-50 text-slate-500 opacity-60 cursor-not-allowed'
+                                : isSelected
                                 ? 'border-violet-600 bg-violet-50 text-violet-700 shadow-sm ring-2 ring-violet-500/20'
                                 : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100 text-slate-700'
                             }`}
                           >
+                            {pm.disabled && (
+                              <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">
+                                Sắp ra mắt
+                              </span>
+                            )}
                             <Icon className="w-5 h-5 mb-1.5" />
                             <p className="font-bold text-xs leading-snug">{pm.label}</p>
-                            <p className="text-[10px] text-slate-400 mt-0.5">{pm.note}</p>
+                            <p className="text-[11px] text-slate-500 mt-0.5">{pm.note}</p>
                           </button>
                         )
                       })}
                     </div>
                   </div>
 
-                  {paymentMethod === 'sandbox' && (
-                    <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
-                      <Info className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="font-bold">Thanh toán thử nghiệm – Không phát sinh giao dịch thật</p>
-                        <p className="text-[11px] text-amber-800 mt-0.5">
-                          Hệ thống sẽ mô phỏng webhook xác nhận tiền cọc thành công vào quỹ Escrow và cập nhật đơn hàng ngay lập tức.
+                  {/* VietQR Dynamic Payment Box */}
+                  {paymentMethod === 'qr' && (
+                    <div className="p-4 md:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        <div className="md:col-span-5 flex flex-col items-center">
+                          <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+                            <img
+                              src={buildVietQrUrl({ amount: depositAmount, addInfo: pendingOrderCode })}
+                              alt={`Mã VietQR thanh toán đơn ${pendingOrderCode}`}
+                              className="w-52 h-auto rounded-lg object-contain"
+                            />
+                          </div>
+                          <p className="text-[11px] text-slate-600 text-center mt-2">
+                            Bạn cũng có thể dùng app MoMo hoặc ZaloPay để quét trực tiếp mã QR này.
+                          </p>
+                        </div>
+
+                        <div className="md:col-span-7 space-y-2.5 text-xs">
+                          <div className="flex items-center justify-between py-2 border-b border-slate-200/80">
+                            <span className="text-slate-500">Ngân hàng:</span>
+                            <span className="font-bold text-slate-900">{VIETQR_BANK_CONFIG.BANK_NAME}</span>
+                          </div>
+
+                          <div className="flex items-center justify-between py-2 border-b border-slate-200/80 gap-2">
+                            <span className="text-slate-500">Số tài khoản:</span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-black text-slate-900 font-mono text-sm">
+                                {VIETQR_BANK_CONFIG.ACCOUNT_NO}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyValue('account', VIETQR_BANK_CONFIG.ACCOUNT_NO)}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-700"
+                              >
+                                {copiedField === 'account' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                                {copiedField === 'account' ? 'Đã chép' : 'Sao chép'}
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between py-2 border-b border-slate-200/80">
+                            <span className="text-slate-500">Chủ tài khoản:</span>
+                            <span className="font-bold text-slate-900">{VIETQR_BANK_CONFIG.ACCOUNT_NAME}</span>
+                          </div>
+
+                          <div className="flex items-center justify-between py-2 border-b border-slate-200/80 gap-2">
+                            <span className="text-slate-500">Số tiền đặt cọc (30%):</span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-black text-emerald-700 text-sm">
+                                {formatVND(depositAmount)}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyValue('amount', String(depositAmount))}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-700"
+                              >
+                                {copiedField === 'amount' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                                {copiedField === 'amount' ? 'Đã chép' : 'Sao chép'}
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between py-2 gap-2">
+                            <span className="text-slate-500">Nội dung chuyển khoản:</span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-black text-violet-700 font-mono text-sm">
+                                {pendingOrderCode}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyValue('note', pendingOrderCode)}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-700"
+                              >
+                                {copiedField === 'note' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                                {copiedField === 'note' ? 'Đã chép' : 'Sao chép'}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex items-start gap-2.5">
+                        <Info className="w-4 h-4 text-sky-700 mt-0.5 flex-shrink-0" />
+                        <p className="leading-relaxed">
+                          Vui lòng quét mã QR và chuyển đúng số tiền, nội dung mã đơn. Sau khi chuyển khoản, bấm nút xác nhận bên dưới để hệ thống ghi nhận đơn chờ kiểm duyệt.
                         </p>
                       </div>
                     </div>
@@ -1217,7 +1369,7 @@ function BookingWizardContent() {
                       disabled={isSubmitting}
                       className="bg-brand hover:opacity-90 rounded-xl px-8 font-black text-xs h-11 shadow-lg shadow-violet-500/25"
                     >
-                      {isSubmitting ? 'Đang kích hoạt Escrow...' : `Xác nhận & Cọc (${formatVND(depositAmount)})`}
+                      {isSubmitting ? 'Đang ghi nhận đơn...' : 'Tôi đã chuyển khoản cọc'}
                     </Button>
                   </div>
                 </div>

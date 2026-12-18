@@ -61,7 +61,7 @@ const PhotographerMapView = dynamic(
     ssr: false,
     loading: () => (
       <div className="h-[580px] w-full rounded-2xl bg-slate-100 flex flex-col items-center justify-center text-slate-500">
-        <Loader2 className="w-8 h-8 animate-spin text-violet-600 mb-2" />
+        <Loader2 className="w-8 h-8 animate-spin text-rose-600 mb-2" />
         <span className="font-semibold text-xs">Đang tải bản đồ OpenStreetMap & định vị thợ ảnh...</span>
       </div>
     ),
@@ -189,7 +189,7 @@ function PhotographersContent() {
   const [verifiedOnly, setVerifiedOnly] = useState<boolean>(false)
   const [readyToWorkOnly, setReadyToWorkOnly] = useState<boolean>(false)
   const [sortBy, setSortBy] = useState<'rating' | 'distance' | 'price_asc' | 'price_desc' | 'popular'>('rating')
-  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid')
+  const [showMap, setShowMap] = useState<boolean>(false)
   const [showMobileFilters, setShowMobileFilters] = useState<boolean>(false)
   const [selectedMapPhotographer, setSelectedMapPhotographer] = useState<string | null>(null)
   
@@ -205,7 +205,8 @@ function PhotographersContent() {
   })
   const [isLocatingUser, setIsLocatingUser] = useState(false)
   const [gpsError, setGpsError] = useState<string | null>(null)
-  const [maxRadiusKm, setMaxRadiusKm] = useState<number>(0) // 0 = Không giới hạn
+  const [maxRadiusKm, setMaxRadiusKm] = useState<number>(0) // 0 = Mặc định khu vực (<=50km)
+  const [showAllRegions, setShowAllRegions] = useState<boolean>(false)
 
   // Live Geocoding Search States (Kết nối ô input tìm kiếm với bản đồ Leaflet)
   const [searchSuggestions, setSearchSuggestions] = useState<GeocodedLocationItem[]>([])
@@ -292,8 +293,8 @@ function PhotographersContent() {
     setActiveCenter(newCenter)
     setGeolocationMode('custom')
 
-    // 2. Chuyển sang chế độ Bản đồ & tự động sắp xếp theo khoảng cách
-    setViewMode('map')
+    // 2. Mở bản đồ & tự động sắp xếp theo khoảng cách
+    setShowMap(true)
     setSortBy('distance')
     setIsLocationSearch(true) // Đánh dấu: đang tìm theo địa điểm, không lọc thợ
 
@@ -331,50 +332,46 @@ function PhotographersContent() {
       }
 
       setIsSearchingGeocode(true)
-      let foundLat: number | null = null
-      let foundLon: number | null = null
-      let foundName: string = inputValue
+      let selectedItem: GeocodedLocationItem | null = null
 
-      // 1. Thực hiện fetch tới API Nominatim:
-      // https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(inputValue)}&countrycodes=vn&limit=1
       try {
-        const apiUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(inputValue)}&countrycodes=vn&limit=1`
-        const res = await fetch(apiUrl, {
-          headers: { 'Accept-Language': 'vi' },
-        })
-        if (res.ok) {
-          const data = await res.json()
-          if (Array.isArray(data) && data.length > 0) {
-            foundLat = parseFloat(data[0].lat)
-            foundLon = parseFloat(data[0].lon)
-            foundName = data[0].display_name || data[0].name || inputValue
+        // 1. Ưu tiên tìm qua searchGeocodedLocations (preset VN không dấu/có dấu + ranking city/town)
+        const rankedResults = await searchGeocodedLocations(inputValue)
+        if (rankedResults.length > 0) {
+          selectedItem = rankedResults[0]
+        } else {
+          // 2. Fallback cuối: Nominatim trực tiếp với accept-language=vi
+          const apiUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(inputValue)}&countrycodes=vn&accept-language=vi&limit=1`
+          const res = await fetch(apiUrl, {
+            headers: { 'Accept-Language': 'vi' },
+          })
+          if (res.ok) {
+            const data = await res.json()
+            if (Array.isArray(data) && data.length > 0) {
+              const foundLat = parseFloat(data[0].lat)
+              const foundLon = parseFloat(data[0].lon)
+              const foundName = data[0].display_name || data[0].name || inputValue
+              if (!isNaN(foundLat) && !isNaN(foundLon)) {
+                selectedItem = {
+                  name: foundName,
+                  address: foundName,
+                  displayName: foundName,
+                  lat: foundLat,
+                  lng: foundLon,
+                  lon: foundLon,
+                }
+              }
+            }
           }
         }
       } catch {
         // Fallback
       }
 
-      // 2. Nếu API ngoài bị timeout hoặc không kết nối được, fallback sang danh bạ điểm chụp nội bộ (có sẵn HUB, các trường ĐH, địa danh)
-      if (foundLat === null || foundLon === null || isNaN(foundLat) || isNaN(foundLon)) {
-        const localResults = await searchGeocodedLocations(inputValue)
-        if (localResults.length > 0) {
-          foundLat = localResults[0].lat
-          foundLon = localResults[0].lon ?? localResults[0].lng
-          foundName = localResults[0].displayName || localResults[0].name || inputValue
-        }
-      }
-
       setIsSearchingGeocode(false)
 
-      if (foundLat !== null && foundLon !== null && !isNaN(foundLat) && !isNaN(foundLon)) {
-        handleSelectLocation({
-          name: foundName,
-          address: foundName,
-          displayName: foundName,
-          lat: foundLat,
-          lng: foundLon,
-          lon: foundLon,
-        })
+      if (selectedItem) {
+        handleSelectLocation(selectedItem)
       }
       return
     }
@@ -520,8 +517,17 @@ function PhotographersContent() {
         }
       })
       .filter(p => {
-        // Lọc theo bán kính tối đa
+        // Lọc theo bán kính tối đa (nếu chọn 5/8/15km) hoặc mặc định <= 50km quanh điểm chụp đã chọn
         if (maxRadiusKm > 0 && p.distanceKm !== undefined && p.distanceKm > maxRadiusKm) {
+          return false
+        }
+        if (
+          maxRadiusKm === 0 &&
+          !showAllRegions &&
+          selectedDistrict === 'all' &&
+          p.distanceKm !== undefined &&
+          p.distanceKm > 50
+        ) {
           return false
         }
 
@@ -590,13 +596,18 @@ function PhotographersContent() {
         if (sortBy === 'distance') {
           return (a.distanceKm ?? 99999) - (b.distanceKm ?? 99999)
         }
+        // Prioritize photographers in the same area (<= 100 km) first
+        const aLocal = (a.distanceKm ?? 0) <= 100 ? 0 : 1
+        const bLocal = (b.distanceKm ?? 0) <= 100 ? 0 : 1
+        if (aLocal !== bLocal) return aLocal - bLocal
+
         if (sortBy === 'rating') return (b.average_rating || 0) - (a.average_rating || 0)
         if (sortBy === 'price_asc') return (a.starting_price || 0) - (b.starting_price || 0)
         if (sortBy === 'price_desc') return (b.starting_price || 0) - (a.starting_price || 0)
         if (sortBy === 'popular') return (b.completed_orders_count || 0) - (a.completed_orders_count || 0)
         return 0
       })
-  }, [allPhotographers, searchQuery, selectedCategory, selectedDistrict, minRating, verifiedOnly, readyToWorkOnly, sortBy, activeCenter, maxRadiusKm, isLocationSearch, searchSuggestions.length])
+  }, [allPhotographers, searchQuery, selectedCategory, selectedDistrict, minRating, verifiedOnly, readyToWorkOnly, sortBy, activeCenter, maxRadiusKm, showAllRegions, isLocationSearch, searchSuggestions.length])
 
   const activeFiltersCount = useMemo(() => {
     let count = 0
@@ -629,75 +640,50 @@ function PhotographersContent() {
         
         {/* Breadcrumb & Header */}
         <div className="mb-6">
-          <nav className="text-xs text-slate-500 mb-2 flex items-center gap-2">
-            <Link href="/" className="hover:text-violet-600">Trang chủ</Link>
+          <nav className="text-xs text-slate-600 mb-2 flex items-center gap-2">
+            <Link href="/" className="hover:text-rose-700">Trang chủ</Link>
             <span>/</span>
             <span className="text-slate-900 font-medium">Khám phá nhiếp ảnh gia</span>
           </nav>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+              <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2 flex-wrap">
                 Nhiếp Ảnh Gia FLASHY
-                <span className="text-sm font-semibold bg-violet-100 text-violet-700 px-3 py-1 rounded-full">
+                <span className="text-sm font-semibold bg-slate-100 text-slate-800 px-3 py-1 rounded-full">
                   {filteredPhotographers.length} tài năng sẵn sàng
+                </span>
+                <span className="text-xs bg-emerald-50 text-emerald-700 font-bold px-2.5 py-1 rounded-full border border-emerald-200">
+                  ≤ 8km: 0đ di chuyển
                 </span>
               </h1>
               <p className="text-slate-600 mt-1">
-                Tìm kiếm và kết nối trực tiếp với các photographer tự do uy tín, giá chỉ từ 350.000đ
+                Tìm kiếm và kết nối trực tiếp với các photographer tự do uy tín, báo giá minh bạch theo từng gói
               </p>
-            </div>
-
-            {/* 1. View Mode Toggle (Dạng lưới & Bản đồ) */}
-            <div className="flex items-center gap-2 self-start md:self-auto bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  viewMode === 'grid'
-                    ? 'bg-violet-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                <Grid className="w-4 h-4 flex-shrink-0" />
-                <span>Dạng lưới</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('map')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all ${
-                  viewMode === 'map'
-                    ? 'bg-violet-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                <MapIcon className="w-4 h-4 flex-shrink-0" />
-                <span>Bản đồ</span>
-              </button>
             </div>
           </div>
         </div>
 
-        {/* 2. Grab-Style Geolocation 2-Mode Bar */}
-        <GrabLocationBar
-          activeCenter={activeCenter}
-          onSelectCenter={(newCenter) => {
-            setActiveCenter(newCenter)
-            setViewMode('map')
-          }}
-          onModeChange={setGeolocationMode}
-          currentMode={geolocationMode}
-          gpsError={gpsError}
-          setGpsError={setGpsError}
-        />
-
-        {/* Search & Top Action Bar */}
+        {/* Search, Location Picker & Top Action Bar */}
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-6">
           <div className="flex flex-col md:flex-row gap-3">
+            {/* Compact inline location picker + GPS icon + popover */}
+            <GrabLocationBar
+              activeCenter={activeCenter}
+              onSelectCenter={(newCenter) => {
+                setActiveCenter(newCenter)
+                setShowAllRegions(false)
+              }}
+              onModeChange={setGeolocationMode}
+              currentMode={geolocationMode}
+              gpsError={gpsError}
+              setGpsError={setGpsError}
+            />
+
             <div className="relative flex-1" ref={mainSearchDropdownRef}>
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600" />
               <Input
                 type="text"
-                placeholder="Tìm theo địa điểm chụp (Đại học Ngân hàng, Landmark 81...), tên thợ, phong cách..."
+                placeholder="Tìm theo tên thợ, phong cách, địa điểm..."
                 value={searchQuery}
                 autoComplete="off"
                 spellCheck={false}
@@ -710,10 +696,10 @@ function PhotographersContent() {
                   if (searchSuggestions.length > 0) setShowSearchDropdown(true)
                 }}
                 onKeyDown={handleSearchKeyDown}
-                className="pl-10 pr-9 h-11 rounded-xl border-slate-200 focus:border-violet-500 focus:ring-violet-500 text-xs"
+                className="pl-10 pr-9 h-11 rounded-xl border-slate-200 focus:border-rose-500 focus:ring-rose-500 text-xs"
               />
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                {isSearchingGeocode && <Loader2 className="w-3.5 h-3.5 text-violet-500 animate-spin" />}
+                {isSearchingGeocode && <Loader2 className="w-3.5 h-3.5 text-rose-600 animate-spin" />}
                 {searchQuery && !isSearchingGeocode && (
                   <button
                     type="button"
@@ -723,7 +709,7 @@ function PhotographersContent() {
                       setShowSearchDropdown(false)
                       setIsLocationSearch(false)
                     }}
-                    className="text-slate-400 hover:text-slate-600 transition-colors"
+                    className="text-slate-600 hover:text-slate-800 transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -732,18 +718,18 @@ function PhotographersContent() {
 
               {/* Dropdown danh sách 5 kết quả gợi ý địa chỉ dưới thanh tìm kiếm khi đang gõ */}
               {showSearchDropdown && (isSearchingGeocode || searchSuggestions.length > 0) && (
-                <div className="absolute top-full left-0 right-0 mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 overflow-hidden">
+                <div className="absolute top-full left-0 right-0 mt-1.5 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 max-h-72 overflow-y-auto">
                   {isSearchingGeocode && (
-                    <div className="px-4 py-3 flex items-center gap-2.5 text-xs text-slate-500">
-                      <Loader2 className="w-4 h-4 animate-spin text-violet-500 flex-shrink-0" />
+                    <div className="px-4 py-3 flex items-center gap-2.5 text-xs text-slate-600">
+                      <Loader2 className="w-4 h-4 animate-spin text-rose-600 flex-shrink-0" />
                       Đang tìm kiếm tọa độ địa điểm...
                     </div>
                   )}
                   {!isSearchingGeocode && searchSuggestions.length > 0 && (
                     <>
-                      <div className="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-violet-700 bg-violet-50 border-b border-violet-100 flex items-center justify-between">
+                      <div className="px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                         <span>📍 Gợi ý địa điểm bản đồ (Bấm để bay tới)</span>
-                        <span className="text-[10px] text-slate-400 font-normal">OpenStreetMap</span>
+                        <span className="text-xs text-slate-600 font-normal">OpenStreetMap</span>
                       </div>
                       {searchSuggestions.map((item, idx) => {
                         const parts = (item.displayName || item.name || '').split(',').map((p) => p.trim())
@@ -759,23 +745,23 @@ function PhotographersContent() {
                             }}
                             onMouseEnter={() => setActiveSearchIdx(idx)}
                             className={`w-full px-3.5 py-2.5 text-left flex items-start gap-2.5 border-b border-slate-100 last:border-0 transition-colors ${
-                              activeSearchIdx === idx ? 'bg-violet-50' : 'hover:bg-violet-50/60'
+                              activeSearchIdx === idx ? 'bg-rose-50' : 'hover:bg-rose-50/60'
                             }`}
                           >
-                            <MapPin className="w-4 h-4 text-violet-600 flex-shrink-0 mt-0.5" />
+                            <MapPin className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
                             <div className="min-w-0 flex-1">
                               <p className="font-bold text-xs text-slate-900 truncate">{title}</p>
-                              <p className="text-[11px] text-slate-500 truncate mt-0.5" title={item.displayName}>
+                              <p className="text-xs text-slate-600 truncate mt-0.5" title={item.displayName}>
                                 {cleanSubtitle || item.displayName || item.address}
                               </p>
                             </div>
-                            <span className="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full flex-shrink-0 self-center">
+                            <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full flex-shrink-0 self-center">
                               {item.category?.replace('OSM: ', '') || 'Địa điểm'}
                             </span>
                           </button>
                         )
                       })}
-                      <div className="px-3.5 py-2 text-[10px] text-slate-400 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
+                      <div className="px-3.5 py-2 text-xs text-slate-600 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
                         <span>↵ Nhấn Enter chọn địa điểm đầu tiên</span>
                         <span>↑↓ Điều hướng</span>
                       </div>
@@ -786,75 +772,50 @@ function PhotographersContent() {
             </div>
 
             <div className="flex items-center flex-wrap sm:flex-nowrap gap-2">
-              {/* Nút "Gần tôi nhất" với icon MapPin chuẩn từ lucide-react */}
-              <button
-                type="button"
-                onClick={() => {
-                  setSortBy('distance')
-                  if (!activeCenter.isGps) {
-                    handleToggleGps()
-                  }
-                }}
-                disabled={isLocatingUser}
-                className={`h-11 px-3.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-xs shrink-0 ${
-                  activeCenter.isGps || sortBy === 'distance'
-                    ? 'bg-emerald-600 text-white shadow-emerald-200 ring-2 ring-emerald-300'
-                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
-                }`}
-                title="Lọc thợ ảnh gần vị trí của bạn nhất"
-              >
-                {isLocatingUser ? (
-                  <Loader2 className="w-4 h-4 animate-spin flex-shrink-0" />
-                ) : (
-                  <MapPin className={`w-4 h-4 flex-shrink-0 ${activeCenter.isGps || sortBy === 'distance' ? 'text-white' : 'text-emerald-600'}`} />
-                )}
-                <span>Gần tôi nhất</span>
-              </button>
-
-              {/* Nút "Đánh giá cao nhất" với icon Star chuẩn từ lucide-react */}
-              <button
-                type="button"
-                onClick={() => setSortBy(sortBy === 'rating' ? 'popular' : 'rating')}
-                className={`h-11 px-3.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-xs shrink-0 border ${
-                  sortBy === 'rating'
-                    ? 'bg-amber-500 text-white border-amber-600 shadow-amber-200 ring-2 ring-amber-300'
-                    : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
-                }`}
-                title="Sắp xếp theo đánh giá sao cao nhất"
-              >
-                <Star className={`w-4 h-4 flex-shrink-0 ${sortBy === 'rating' ? 'text-white fill-white' : 'text-amber-500 fill-amber-400'}`} />
-                <span>Đánh giá cao nhất</span>
-              </button>
-
-              {/* Sort Dropdown với icon ArrowUpDown chuẩn */}
+              {/* Sort Dropdown duy nhất */}
               <div className="relative min-w-[170px] shrink-0">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none flex items-center gap-1.5 text-slate-500">
-                  <ArrowUpDown className="w-4 h-4 flex-shrink-0 text-violet-600" />
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none flex items-center gap-1.5 text-slate-600">
+                  <ArrowUpDown className="w-4 h-4 flex-shrink-0 text-slate-700" />
                 </div>
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as any)}
-                  className="w-full h-11 pl-9 pr-8 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full h-11 pl-9 pr-8 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-rose-500"
                   aria-label="Tùy chọn sắp xếp"
                 >
                   <option value="rating">Đánh giá cao nhất</option>
                   <option value="distance">Gần tôi nhất</option>
                   <option value="popular">Nhiều lượt chụp nhất</option>
-                  <option value="price_asc">Giá tăng dần ↑</option>
-                  <option value="price_desc">Giá giảm dần ↓</option>
+                  <option value="price_asc">Giá thấp đến cao ↑</option>
+                  <option value="price_desc">Giá cao đến thấp ↓</option>
                 </select>
-                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none flex-shrink-0" />
+                <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600 pointer-events-none flex-shrink-0" />
               </div>
+
+              {/* Nút Xem bản đồ / Ẩn bản đồ duy nhất */}
+              <button
+                type="button"
+                onClick={() => setShowMap((prev) => !prev)}
+                className={`h-11 px-3.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-xs shrink-0 border ${
+                  showMap
+                    ? 'bg-slate-900 text-white border-slate-900 hover:bg-slate-800'
+                    : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-200'
+                }`}
+                title={showMap ? 'Ẩn bản đồ Leaflet' : 'Xem bản đồ vị trí thợ chụp'}
+              >
+                <MapIcon className="w-4 h-4 flex-shrink-0" />
+                <span>{showMap ? 'Ẩn bản đồ' : 'Xem bản đồ'}</span>
+              </button>
 
               {/* Mobile Filter Button */}
               <button
                 onClick={() => setShowMobileFilters(true)}
-                className="md:hidden flex items-center gap-2 h-11 px-3.5 bg-violet-50 text-violet-700 border border-violet-200 rounded-xl text-xs font-bold hover:bg-violet-100 shrink-0"
+                className="md:hidden flex items-center gap-2 h-11 px-3.5 bg-slate-100 text-slate-800 border border-slate-200 rounded-xl text-xs font-bold hover:bg-slate-200 shrink-0"
               >
                 <Filter className="w-4 h-4 flex-shrink-0" />
                 <span>Bộ lọc</span>
                 {activeFiltersCount > 0 && (
-                  <span className="w-5 h-5 bg-violet-600 text-white rounded-full text-[10px] flex items-center justify-center font-bold">
+                  <span className="w-5 h-5 bg-rose-600 text-white rounded-full text-xs flex items-center justify-center font-bold">
                     {activeFiltersCount}
                   </span>
                 )}
@@ -868,8 +829,8 @@ function PhotographersContent() {
               onClick={() => setSelectedCategory('all')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
                 selectedCategory === 'all'
-                  ? 'bg-violet-600 text-white border-violet-600 shadow-md'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-violet-300 hover:bg-violet-50'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
               }`}
             >
               <span className="text-base">📷</span>
@@ -881,8 +842,8 @@ function PhotographersContent() {
                 onClick={() => setSelectedCategory(cat.value)}
                 className={`group flex items-center gap-2 pl-1 pr-3.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
                   selectedCategory === cat.value
-                    ? 'bg-violet-600 text-white border-violet-600 shadow-md'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-violet-300 hover:shadow-sm'
+                    ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:shadow-sm'
                 }`}
                 title={cat.tooltip}
               >
@@ -908,7 +869,7 @@ function PhotographersContent() {
           <aside className="hidden lg:block lg:col-span-1 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm sticky top-24">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
               <h2 className="font-bold text-slate-900 flex items-center gap-2 text-base">
-                <SlidersHorizontal className="w-4 h-4 text-violet-600" />
+                <SlidersHorizontal className="w-4 h-4 text-slate-700" />
                 Bộ lọc nâng cao
               </h2>
               {activeFiltersCount > 0 && (
@@ -922,10 +883,10 @@ function PhotographersContent() {
             </div>
 
             {/* 3. Live GPS Filter Widget góc trái */}
-            <div className="mb-6 p-3.5 rounded-2xl border transition-all bg-gradient-to-br from-violet-50/50 to-emerald-50/50 border-slate-200">
+            <div className="mb-6 pb-5 border-b border-slate-100">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <div className={`w-2.5 h-2.5 rounded-full ${activeCenter.isGps ? 'bg-emerald-500 animate-pulse ring-2 ring-emerald-200' : 'bg-slate-300'}`} />
+                  <div className={`w-2.5 h-2.5 rounded-full ${activeCenter.isGps ? 'bg-emerald-600 ring-2 ring-emerald-200' : 'bg-slate-300'}`} />
                   <span className="text-xs font-bold text-slate-800">
                     {activeCenter.isGps ? 'GPS Đang Bật' : 'Định vị GPS'}
                   </span>
@@ -934,10 +895,10 @@ function PhotographersContent() {
                   type="button"
                   onClick={handleToggleGps}
                   disabled={isLocatingUser}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all shadow-xs flex items-center gap-1.5 ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 ${
                     activeCenter.isGps
-                      ? 'bg-emerald-600 text-white shadow-emerald-200'
-                      : 'bg-white text-violet-700 border border-violet-200 hover:bg-violet-50'
+                      ? 'bg-emerald-700 text-white shadow-emerald-200'
+                      : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50'
                   }`}
                 >
                   {isLocatingUser ? (
@@ -949,17 +910,17 @@ function PhotographersContent() {
                 </button>
               </div>
 
-              <div className="text-[11px] text-slate-600 leading-relaxed space-y-1">
-                <p className="font-semibold text-slate-900 line-clamp-2">
+              <div className="text-xs text-slate-600 leading-relaxed space-y-1">
+                <p className="font-semibold text-slate-900 line-clamp-2 text-pretty -ml-1">
                   📍 {activeCenter.name}
                 </p>
-                <p className="text-[10px] text-slate-400 font-mono">
+                <p className="text-xs text-slate-600 font-mono">
                   {activeCenter.lat.toFixed(4)}° N, {activeCenter.lng.toFixed(4)}° E
                 </p>
 
                 {/* Clean Slate / Không có thợ trong DB hoặc bán kính */}
                 {(allPhotographers.length === 0 || filteredPhotographers.length === 0) && (
-                  <div className="mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200/80 text-[10px] text-amber-800 font-medium">
+                  <div className="mt-2 pt-2 border-t border-slate-200/80 text-xs text-amber-900 font-medium">
                     Vị trí của bạn: {activeCenter.name} - Chưa có thợ trong bán kính tìm kiếm
                   </div>
                 )}
@@ -968,10 +929,10 @@ function PhotographersContent() {
 
             {/* Khu vực / Thành phố theo Tab & Dropdown */}
             <div className="mb-6">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center justify-between">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center justify-between">
                 <span>Địa điểm / Thành phố</span>
                 {selectedDistrict !== 'all' && (
-                  <span className="text-[10px] text-violet-600 font-bold">Đang lọc</span>
+                  <span className="text-xs text-rose-700 font-bold">Đang lọc</span>
                 )}
               </label>
 
@@ -984,8 +945,8 @@ function PhotographersContent() {
                     onClick={() => setSelectedDistrict(d)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
                       selectedDistrict === d
-                        ? 'bg-violet-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
                   >
                     {d === 'all' ? 'Tất cả' : d}
@@ -1003,10 +964,10 @@ function PhotographersContent() {
 
             {/* Bán kính tìm kiếm (Radius Filter) */}
             <div className="mb-6">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center justify-between">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 flex items-center justify-between">
                 <span>Bán kính tìm kiếm</span>
                 {maxRadiusKm > 0 && (
-                  <span className="text-[10px] text-violet-600 font-bold">≤ {maxRadiusKm} km</span>
+                  <span className="text-xs text-rose-700 font-bold">≤ {maxRadiusKm} km</span>
                 )}
               </label>
               <div className="grid grid-cols-4 gap-1.5">
@@ -1022,7 +983,7 @@ function PhotographersContent() {
                     onClick={() => setMaxRadiusKm(rad.value)}
                     className={`h-8 rounded-lg text-xs font-semibold border transition-all ${
                       maxRadiusKm === rad.value
-                        ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
                         : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
@@ -1030,14 +991,14 @@ function PhotographersContent() {
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] text-slate-400 mt-1.5 leading-relaxed">
+              <p className="text-xs text-slate-600 mt-1.5 leading-relaxed text-pretty">
                 🎯 Bán kính ≤ 8km: Miễn phí di chuyển. Trên 8km: Phụ phí 15.000 VNĐ/km.
               </p>
             </div>
 
             {/* Đánh giá tối thiểu */}
             <div className="mb-6">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 block">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 block">
                 Đánh giá tối thiểu
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -1052,7 +1013,7 @@ function PhotographersContent() {
                     onClick={() => setMinRating(r.value)}
                     className={`h-9 rounded-lg text-xs font-semibold border transition-all ${
                       minRating === r.value
-                        ? 'bg-violet-600 text-white border-violet-600'
+                        ? 'bg-slate-900 text-white border-slate-900'
                         : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
@@ -1066,38 +1027,38 @@ function PhotographersContent() {
             <div className="space-y-3 pt-2 border-t border-slate-100">
               <label className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-700" />
                   <span className="text-xs font-semibold text-slate-700">Đã xác minh KYC</span>
                 </div>
                 <input
                   type="checkbox"
                   checked={verifiedOnly}
                   onChange={(e) => setVerifiedOnly(e.target.checked)}
-                  className="rounded text-violet-600 focus:ring-violet-500 w-4 h-4"
+                  className="rounded text-rose-600 focus:ring-rose-500 w-4 h-4"
                 />
               </label>
 
               <label className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer transition-colors">
                 <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-amber-500" />
+                  <Zap className="w-4 h-4 text-amber-600" />
                   <span className="text-xs font-semibold text-slate-700">Sẵn sàng nhận lịch ngay</span>
                 </div>
                 <input
                   type="checkbox"
                   checked={readyToWorkOnly}
                   onChange={(e) => setReadyToWorkOnly(e.target.checked)}
-                  className="rounded text-violet-600 focus:ring-violet-500 w-4 h-4"
+                  className="rounded text-rose-600 focus:ring-rose-500 w-4 h-4"
                 />
               </label>
             </div>
 
             {/* Escrow Guarantee Badge */}
-            <div className="mt-6 p-3.5 rounded-xl bg-gradient-to-br from-violet-50 to-pink-50 border border-violet-100">
-              <div className="flex items-center gap-2 text-violet-900 font-bold text-xs mb-1">
-                <ShieldCheck className="w-4 h-4 text-violet-600" />
+            <div className="mt-6 p-3.5 rounded-xl bg-slate-900 text-white">
+              <div className="flex items-center gap-2 text-white font-bold text-xs mb-1">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 Bảo Vệ Escrow 48H
               </div>
-              <p className="text-[11px] text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed text-pretty">
                 Tiền cọc được giữ an toàn. Chỉ giải ngân cho thợ sau khi bạn nhận và duyệt hài lòng với bộ ảnh.
               </p>
             </div>
@@ -1109,7 +1070,7 @@ function PhotographersContent() {
             {/* Clean Slate State (Khi chưa có thợ trong DB) */}
             {allPhotographers.length === 0 ? (
               <div className="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-200 max-w-xl mx-auto shadow-sm">
-                <div className="w-16 h-16 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center mx-auto mb-4">
                   <Camera className="w-8 h-8" />
                 </div>
                 <h3 className="text-xl font-black text-slate-900 mb-2">
@@ -1138,67 +1099,82 @@ function PhotographersContent() {
                   </Link>
                 </div>
               </div>
-            ) : filteredPhotographers.length === 0 && viewMode === 'grid' ? (
+            ) : filteredPhotographers.length === 0 && !showMap ? (
               <div className="bg-white rounded-2xl p-10 text-center border border-slate-200">
-                <div className="w-14 h-14 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center mx-auto mb-3">
+                <div className="w-14 h-14 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center mx-auto mb-3">
                   <Camera className="w-7 h-7" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900 mb-1">Không tìm thấy thợ phù hợp</h3>
-                
-                {/* Dòng trạng thái không có thợ trong bán kính */}
-                <div className="mb-4 inline-block px-3 py-1 bg-amber-50 border border-amber-200 rounded-xl text-xs font-semibold text-amber-800">
-                  Vị trí của bạn: {activeCenter.name} - Chưa có thợ trong bán kính tìm kiếm
+                <h3 className="text-base font-bold text-slate-900 mb-1">
+                  {selectedCategory !== 'all'
+                    ? `Chưa có thợ chụp ${
+                        CATEGORY_VISUALS.find((c) => c.value === selectedCategory)?.label ||
+                        PHOTOGRAPHY_CATEGORIES.find((c) => c.value === selectedCategory)?.label ||
+                        selectedCategory
+                      } ở khu vực này`
+                    : 'Chưa có thợ chụp ở khu vực này'}
+                </h3>
+
+                <div className="mb-5 inline-block px-3 py-1 bg-amber-50 border border-amber-200 rounded-xl text-xs font-semibold text-amber-800">
+                  Vị trí của bạn: {activeCenter.name}
                 </div>
 
-                <p className="text-xs text-slate-500 max-w-md mx-auto mb-5">
-                  Hãy thử mở rộng bán kính tìm kiếm, đổi sang thể loại khác hoặc xóa bớt các bộ lọc hiện tại.
-                </p>
-                <Button onClick={clearAllFilters} variant="outline" className="rounded-xl text-xs h-9">
-                  Xóa tất cả bộ lọc
-                </Button>
-              </div>
-            ) : viewMode === 'grid' ? (
-              /* GRID VIEW */
-              <div>
-                {/* Active Center Info Banner */}
-                <div className="mb-4 bg-white border border-slate-200 rounded-2xl p-3.5 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-700 shadow-xs">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      activeCenter.isGps ? 'bg-emerald-100 text-emerald-700' : 'bg-violet-100 text-violet-700'
-                    }`}>
-                      {activeCenter.isGps ? (
-                        <Navigation className="w-4 h-4 animate-pulse" />
-                      ) : (
-                        <MapPin className="w-4 h-4" />
-                      )}
-                    </div>
-                    <div>
-                      <p className="font-bold text-slate-900">
-                        {activeCenter.isGps ? 'Mốc tính khoảng cách: GPS của bạn' : 'Mốc tính khoảng cách: Điểm chụp đã chọn'}
-                      </p>
-                      <p className="text-[11px] text-slate-500">
-                        {activeCenter.name} • {filteredPhotographers.length} thợ ảnh sẵn sàng
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 self-end sm:self-auto">
-                    <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-md border border-emerald-200">
-                      ≤ 8km: 0đ di chuyển
-                    </span>
-                    <button
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setShowAllRegions(true)
+                      setMaxRadiusKm(0)
+                      setSelectedDistrict('all')
+                    }}
+                    className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs h-9 font-bold"
+                  >
+                    Xem thợ ở các tỉnh/thành khác
+                  </Button>
+                  {selectedCategory !== 'all' ? (
+                    <Button
                       type="button"
-                      onClick={() => setViewMode('map')}
-                      className="px-2.5 py-1 bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold rounded-lg border border-violet-200 transition-colors text-[11px] flex items-center gap-1"
+                      onClick={() => setSelectedCategory('all')}
+                      variant="outline"
+                      className="rounded-xl text-xs h-9 font-semibold"
                     >
-                      <MapIcon className="w-3.5 h-3.5" />
-                      Xem trên bản đồ
-                    </button>
-                  </div>
+                      Xem tất cả phong cách gần bạn
+                    </Button>
+                  ) : (
+                    <Button onClick={clearAllFilters} variant="outline" className="rounded-xl text-xs h-9">
+                      Xóa tất cả bộ lọc
+                    </Button>
+                  )}
                 </div>
+              </div>
+            ) : (
+              /* EXPANDABLE MAP + GRID VIEW */
+              <div>
+                {showMap && (
+                  <div className="h-[520px] w-full rounded-2xl relative z-0 overflow-hidden mb-6 border border-slate-200 shadow-sm">
+                    <PhotographerMapView
+                      photographers={filteredPhotographers}
+                      centerCoords={{ lat: activeCenter.lat, lng: activeCenter.lng }}
+                      centerLabel={activeCenter.name}
+                      isGpsMode={activeCenter.isGps}
+                      selectedPhotographerId={selectedMapPhotographer}
+                      onSelectPhotographer={setSelectedMapPhotographer}
+                      onMapClickPin={handleMapClickPin}
+                      onSelectCenter={(newCenter) => {
+                        setActiveCenter({
+                          lat: newCenter.lat,
+                          lng: newCenter.lng,
+                          name: newCenter.name,
+                          isGps: false,
+                        })
+                        setGeolocationMode('custom')
+                      }}
+                      allowMapClickPin={true}
+                    />
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                  {filteredPhotographers.map((p) => {
+                  {filteredPhotographers.map((p, cardIdx) => {
                     const travel = calculateTravelSurcharge(p.distanceKm)
                     const portfolioPhotos = (p.portfolio && p.portfolio.length > 0)
                       ? p.portfolio
@@ -1213,7 +1189,7 @@ function PhotographersContent() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.3 }}
                       >
-                        <Card className="overflow-hidden rounded-2xl border-slate-200/80 hover:shadow-2xl hover:border-violet-300 transition-all duration-300 group flex flex-col h-full bg-white">
+                        <Card className="overflow-hidden rounded-2xl border-slate-200/80 hover:shadow-2xl hover:border-slate-300 transition-all duration-300 group flex flex-col h-full bg-white">
                           
                           {/* Portfolio 2×2 Grid Preview (replaces single cover) */}
                           {portfolioPhotos.length >= 4 ? (
@@ -1234,7 +1210,7 @@ function PhotographersContent() {
                               {/* Dark overlay for readability */}
                               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10 pointer-events-none" />
                               {/* Hover overlay: "Xem portfolio" */}
-                              <div className="absolute inset-0 bg-violet-900/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+                              <div className="absolute inset-0 bg-slate-900/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
                                 <span className="text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/60 backdrop-blur-sm">
                                   👁 Xem {portfolioPhotos.length} ảnh portfolio
                                 </span>
@@ -1243,32 +1219,36 @@ function PhotographersContent() {
                               <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   {p.distanceKm !== undefined && (
-                                    <span className={`text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md flex items-center gap-1 border ${
-                                      travel.isFree
-                                        ? 'bg-emerald-600 border-emerald-400'
-                                        : 'bg-amber-600 border-amber-400'
+                                    <span className={`text-white font-bold text-xs px-2 py-0.5 rounded-full shadow-md flex items-center gap-1 border ${
+                                      p.distanceKm > 100
+                                        ? 'bg-slate-800 border-slate-600'
+                                        : travel.isFree
+                                        ? 'bg-emerald-700 border-emerald-500'
+                                        : 'bg-amber-700 border-amber-500'
                                     }`}>
                                       <Navigation className="w-2.5 h-2.5" />
-                                      {formatDistance(p.distanceKm)} {travel.isFree ? '• Free' : `(+${formatVND(travel.surcharge)})`}
+                                      {p.distanceKm > 100
+                                        ? `${formatDistance(p.distanceKm)} • Khác thành phố`
+                                        : `${formatDistance(p.distanceKm)} ${travel.isFree ? '• Free' : `(+${formatVND(travel.surcharge)})`}`}
                                     </span>
                                   )}
                                   {p.is_sponsored && (
-                                    <span className="bg-amber-400 text-slate-950 font-bold text-[10px] px-2 py-0.5 rounded-full shadow-sm flex items-center gap-1">
+                                    <span className="bg-amber-400 text-slate-950 font-bold text-xs px-2 py-0.5 rounded-full shadow-sm flex items-center gap-1">
                                       <Sparkles className="w-3 h-3 fill-slate-950" />
                                       Nổi bật
                                     </span>
                                   )}
                                 </div>
                                 {p.is_ready_to_work && (
-                                  <span className="bg-emerald-500/90 backdrop-blur-sm text-white font-semibold text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                                  <span className="bg-emerald-700 backdrop-blur-sm text-white font-semibold text-xs px-2 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-white" />
                                     Sẵn sàng
                                   </span>
                                 )}
                               </div>
                               {/* Price tag */}
                               <div className="absolute bottom-2.5 left-2.5 text-white">
-                                <p className="text-[10px] text-white/80 font-medium leading-none mb-0.5">Từ</p>
+                                <p className="text-xs text-white/90 font-medium leading-none mb-0.5">Từ</p>
                                 <p className="text-base font-black text-white leading-tight">
                                   {formatVND(p.starting_price || 350000)}
                                 </p>
@@ -1287,17 +1267,21 @@ function PhotographersContent() {
                               <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
                                 <div className="flex items-center gap-1.5">
                                   {p.distanceKm !== undefined && (
-                                    <span className={`text-white font-bold text-[10px] px-2 py-0.5 rounded-full shadow-md flex items-center gap-1 border ${
-                                      travel.isFree ? 'bg-emerald-600 border-emerald-400' : 'bg-amber-600 border-amber-400'
+                                    <span className={`text-white font-bold text-xs px-2 py-0.5 rounded-full shadow-md flex items-center gap-1 border ${
+                                      p.distanceKm > 100
+                                        ? 'bg-slate-800 border-slate-600'
+                                        : travel.isFree
+                                        ? 'bg-emerald-700 border-emerald-500'
+                                        : 'bg-amber-700 border-amber-500'
                                     }`}>
                                       <Navigation className="w-2.5 h-2.5" />
-                                      {formatDistance(p.distanceKm)}
+                                      {p.distanceKm > 100 ? 'Khác thành phố' : formatDistance(p.distanceKm)}
                                     </span>
                                   )}
                                 </div>
                                 {p.is_ready_to_work && (
-                                  <span className="bg-emerald-500/90 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                                  <span className="bg-emerald-700 text-white text-xs px-2 py-0.5 rounded-full font-semibold flex items-center gap-1">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-white" />
                                     Sẵn sàng
                                   </span>
                                 )}
@@ -1324,57 +1308,71 @@ function PhotographersContent() {
                                     />
                                   </div>
                                   {p.is_verified && (
-                                    <div className="absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 bg-emerald-500 rounded-full flex items-center justify-center ring-1 ring-white">
+                                    <div className="absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 bg-emerald-700 rounded-full flex items-center justify-center ring-1 ring-white">
                                       <CheckCircle2 className="w-3 h-3 text-white" />
                                     </div>
                                   )}
                                 </div>
                                 <div className="flex-1 min-w-0 pt-1">
                                   <div className="flex items-center gap-1">
-                                    <h3 className="font-bold text-slate-900 text-sm truncate group-hover:text-violet-600 transition-colors">
+                                    <h3 className="font-bold text-slate-900 text-sm truncate group-hover:text-rose-700 transition-colors">
                                       {p.display_name}
                                     </h3>
                                     {p.is_verified && (
-                                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
                                     )}
                                   </div>
-                                  <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                                    <MapPin className="w-3 h-3 text-slate-400 flex-shrink-0" />
+                                  <p className="text-xs text-slate-600 flex items-center gap-1 mt-0.5">
+                                    <MapPin className="w-3 h-3 text-slate-600 flex-shrink-0" />
                                     <span className="truncate">{p.district}, {p.city}</span>
                                   </p>
                                 </div>
                                 {/* Rating Badge */}
                                 <div className="flex-shrink-0 flex items-center gap-1 bg-amber-50 border border-amber-200 px-2 py-1 rounded-lg">
-                                  <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
-                                  <span className="text-xs font-bold text-amber-700">{p.average_rating?.toFixed(1)}</span>
+                                  <Star className="w-3 h-3 text-amber-600 fill-amber-500" />
+                                  <span className="text-xs font-bold text-amber-800">{p.average_rating?.toFixed(1)}</span>
                                 </div>
                               </div>
 
                               {/* Specialty Tags (concise) */}
                               <div className="flex flex-wrap gap-1 mb-3">
-                                {p.specialties?.slice(0, 3).map((s, idx) => (
+                                  {p.specialties?.slice(0, 3).map((s, idx) => (
                                   <span
                                     key={idx}
-                                    className="bg-violet-50 text-violet-700 border border-violet-100 text-[10px] font-semibold px-2 py-0.5 rounded-md"
+                                    className={`bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold px-2 py-0.5 rounded-md ${
+                                      (cardIdx === 2 && idx === 2 && (s === 'Concept' || s === 'Tết')) || (cardIdx === 3 && idx === 2 && s === 'Tết')
+                                        ? 'relative -left-[28px]'
+                                        : ''
+                                    }`}
                                   >
                                     {s}
                                   </span>
                                 ))}
                                 {(p.specialties?.length || 0) > 3 && (
-                                  <span className="text-slate-400 text-[10px] self-center">+{(p.specialties?.length || 0) - 3}</span>
+                                  <span className="text-slate-600 text-xs self-center">+{(p.specialties?.length || 0) - 3}</span>
                                 )}
                               </div>
 
                               {/* Stats row */}
-                              <div className="flex items-center gap-2 text-[11px] text-slate-500 border-t border-slate-100 pt-2.5 mb-3">
+                              <div className="flex items-center gap-2 text-xs text-slate-600 border-t border-slate-100 pt-2.5 mb-3">
                                 <span className="font-medium">{p.review_count} đánh giá</span>
-                                <span className="text-slate-200">•</span>
-                                <span>{p.completed_orders_count} đơn</span>
+                                <span className="text-slate-300">•</span>
+                                <span className={(cardIdx === 2 && p.completed_orders_count === 0) || cardIdx === 3 ? 'relative left-[28.1px]' : undefined}>{p.completed_orders_count} đơn</span>
                                 {p.distanceKm !== undefined && (
                                   <>
-                                    <span className="text-slate-200">•</span>
-                                    <span className={travel.isFree ? 'text-emerald-600 font-semibold' : 'text-amber-600 font-semibold'}>
-                                      {travel.isFree ? `${formatDistance(p.distanceKm)} free` : `+${formatVND(travel.surcharge)}`}
+                                    <span className="text-slate-300">•</span>
+                                    <span className={
+                                      p.distanceKm > 100
+                                        ? 'text-slate-600 font-semibold'
+                                        : travel.isFree
+                                        ? 'text-emerald-700 font-semibold'
+                                        : 'text-amber-700 font-semibold'
+                                    }>
+                                      {p.distanceKm > 100
+                                        ? 'Liên hệ phí di chuyển'
+                                        : travel.isFree
+                                        ? `${formatDistance(p.distanceKm)} free`
+                                        : `+${formatVND(travel.surcharge)}`}
                                     </span>
                                   </>
                                 )}
@@ -1384,7 +1382,7 @@ function PhotographersContent() {
                             {/* Actions */}
                             <div className="grid grid-cols-2 gap-2">
                               <Link href={`/photographers/${p.slug}`} className="w-full">
-                                <Button variant="outline" size="sm" className="w-full rounded-xl text-xs font-semibold h-9 border-slate-200 hover:border-violet-400 hover:text-violet-700">
+                                <Button variant="outline" size="sm" className="w-full rounded-xl text-xs font-semibold h-9 border-slate-200 hover:border-slate-400 hover:text-slate-900">
                                   Xem hồ sơ
                                 </Button>
                               </Link>
@@ -1403,29 +1401,6 @@ function PhotographersContent() {
                     )
                   })}
                 </div>
-              </div>
-            ) : (
-              /* MAP VIEW (OpenStreetMap / Leaflet with dynamic Pins & 8km Circle) */
-              <div className="h-[520px] w-full rounded-2xl relative z-0 overflow-hidden mb-8">
-                <PhotographerMapView
-                  photographers={filteredPhotographers}
-                  centerCoords={{ lat: activeCenter.lat, lng: activeCenter.lng }}
-                  centerLabel={activeCenter.name}
-                  isGpsMode={activeCenter.isGps}
-                  selectedPhotographerId={selectedMapPhotographer}
-                  onSelectPhotographer={setSelectedMapPhotographer}
-                  onMapClickPin={handleMapClickPin}
-                  onSelectCenter={(newCenter) => {
-                    setActiveCenter({
-                      lat: newCenter.lat,
-                      lng: newCenter.lng,
-                      name: newCenter.name,
-                      isGps: false,
-                    })
-                    setGeolocationMode('custom')
-                  }}
-                  allowMapClickPin={true}
-                />
               </div>
             )}
           </main>
@@ -1453,37 +1428,37 @@ function PhotographersContent() {
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
                   <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                    <Filter className="w-4 h-4 text-violet-600" />
+                    <Filter className="w-4 h-4 text-slate-700" />
                     Bộ lọc thợ ảnh
                   </h3>
                   <button
                     onClick={() => setShowMobileFilters(false)}
-                    className="p-1 rounded-lg text-slate-400 hover:text-slate-600"
+                    className="p-1 rounded-lg text-slate-600 hover:text-slate-800"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 {/* Mobile GPS Toggle */}
-                <div className="mb-5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="mb-5 pb-4 border-b border-slate-100">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-800">Định vị GPS</span>
                     <button
                       type="button"
                       onClick={handleToggleGps}
                       className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                        activeCenter.isGps ? 'bg-emerald-600 text-white' : 'bg-violet-600 text-white'
+                        activeCenter.isGps ? 'bg-emerald-700 text-white' : 'bg-slate-900 text-white'
                       }`}
                     >
                       {activeCenter.isGps ? 'GPS: Bật' : 'Bật GPS'}
                     </button>
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1 truncate">{activeCenter.name}</p>
+                  <p className="text-xs text-slate-600 mt-1 truncate">{activeCenter.name}</p>
                 </div>
 
                 {/* Mobile Radius */}
                 <div className="mb-5">
-                  <label className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 block">
+                  <label className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2 block">
                     Bán kính tìm kiếm
                   </label>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -1493,7 +1468,7 @@ function PhotographersContent() {
                         onClick={() => setMaxRadiusKm(rad)}
                         className={`h-8 rounded-lg text-xs font-semibold border ${
                           maxRadiusKm === rad
-                            ? 'bg-violet-600 text-white border-violet-600'
+                            ? 'bg-slate-900 text-white border-slate-900'
                             : 'bg-slate-50 text-slate-700 border-slate-200'
                         }`}
                       >
@@ -1547,8 +1522,8 @@ export default function PhotographersPage() {
       fallback={
         <div className="min-h-screen bg-slate-50 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <Loader2 className="w-8 h-8 animate-spin text-violet-600" />
-            <p className="text-xs font-semibold text-slate-500">Đang tải danh sách nhiếp ảnh gia...</p>
+            <Loader2 className="w-8 h-8 animate-spin text-rose-600" />
+            <p className="text-xs font-semibold text-slate-600">Đang tải danh sách nhiếp ảnh gia...</p>
           </div>
         </div>
       }

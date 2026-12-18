@@ -66,7 +66,7 @@ const PACKAGES = [
     price: '350.000 VNĐ',
     duration: '45–60 phút',
     photos: '5–10 ảnh màu + File gốc',
-    color: 'from-violet-500 to-purple-600',
+    color: 'from-slate-700 to-slate-900',
     icon: '⚡',
     popular: false,
   },
@@ -181,7 +181,7 @@ const CATEGORY_CARDS = [
     label: 'Lifestyle',
     desc: 'Đời thường · Cafe · Dạo phố',
     img: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=400&h=280&fit=crop',
-    gradient: 'from-violet-600/80 to-purple-900/60',
+    gradient: 'from-slate-700/80 to-slate-900/70',
   },
   {
     value: 'tet_ao_dai',
@@ -474,7 +474,7 @@ export default function HomePage() {
           {[...Array(6)].map((_, i) => (
             <motion.div
               key={i}
-              className="absolute w-1 h-1 rounded-full bg-violet-400/40"
+              className="absolute w-1 h-1 rounded-full bg-rose-400/40"
               style={{
                 left: `${15 + i * 14}%`,
                 top: `${20 + (i % 3) * 25}%`,
@@ -508,20 +508,20 @@ export default function HomePage() {
             >
               <Sparkles className="w-4 h-4 text-amber-400" />
               <span>Marketplace nhiếp ảnh #1 Việt Nam</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-violet-500/30 text-xs">Beta</span>
+              <span className="px-1.5 py-0.5 rounded-full bg-slate-700 text-white text-xs">Beta</span>
             </motion.div>
 
             {/* Main headline */}
             <h1 className="text-4xl sm:text-5xl md:text-7xl font-black text-white mb-6 leading-tight">
               Bắt trọn mọi{' '}
               <span className="relative">
-                <span className="text-gradient">khoảnh khắc</span>
+                <span className="text-rose-400">khoảnh khắc</span>
               </span>
               <br />
               đáng nhớ
             </h1>
 
-            <p className="text-lg md:text-xl text-white/75 mb-10 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg md:text-xl text-slate-200 mb-10 max-w-2xl mx-auto leading-relaxed">
               Kết nối với{' '}
               {isClientLoaded && dynamicStats.photographersCount > 0 ? (
                 <>
@@ -543,13 +543,13 @@ export default function HomePage() {
               <form onSubmit={handleSearch} className="relative z-30">
                 <div className="flex flex-col sm:flex-row gap-3 glass rounded-2xl p-3 relative z-30">
                   <div className="flex items-center gap-2 flex-1 bg-white/10 rounded-xl px-4 py-2">
-                    <Search className="w-4 h-4 text-white/60 flex-shrink-0" />
+                    <Search className="w-4 h-4 text-slate-200 flex-shrink-0" />
                     <input
                       type="text"
                       placeholder="Tìm kiếm phong cách, dịp chụp..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="flex-1 bg-transparent text-white placeholder:text-white/50 outline-none text-sm"
+                      className="flex-1 bg-transparent text-white placeholder:text-slate-300 outline-none text-sm"
                     />
                   </div>
                   <div className="sm:w-56">
@@ -568,7 +568,7 @@ export default function HomePage() {
                   <Button
                     type="submit"
                     size="lg"
-                    className="bg-brand text-white hover:opacity-90 shadow-glow-purple font-bold px-6 sm:w-auto w-full relative z-10"
+                    className="bg-brand text-white hover:opacity-90 shadow-md font-bold px-6 sm:w-auto w-full relative z-10"
                   >
                     Tìm ngay
                   </Button>
@@ -582,18 +582,18 @@ export default function HomePage() {
                   type="button"
                   onClick={handleQuickNearby}
                   disabled={isLocatingNearby}
-                  className="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 bg-gradient-to-r from-pink-500 via-rose-500 to-violet-600 text-white shadow-glow-purple hover:scale-105 active:scale-95 border border-white/20"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 bg-rose-700 hover:bg-rose-800 text-white shadow-sm hover:scale-105 active:scale-95 border border-white/20"
                 >
                   {isLocatingNearby ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Navigation className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+                    <Navigation className="w-3.5 h-3.5 text-amber-200" />
                   )}
                   <span>{isLocatingNearby ? 'Đang dò GPS...' : 'Gần tôi nhất (GPS)'}</span>
                 </button>
 
-                <span className="text-white/60 font-medium flex items-center gap-1 text-[11px] ml-1">
-                  <MapPin className="w-3 h-3 text-pink-400" />
+                <span className="text-slate-200 font-medium flex items-center gap-1 text-xs ml-1">
+                  <MapPin className="w-3 h-3 text-rose-300" />
                   Khu vực:
                 </span>
                 {['Tất cả', 'TP. Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng', 'Đà Lạt', 'Quận 1', 'Quận 3'].map((dist) => (
@@ -606,8 +606,8 @@ export default function HomePage() {
                     }}
                     className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
                       (dist === 'Tất cả' && !searchLocation) || searchLocation === dist
-                        ? 'bg-violet-600 text-white shadow-md'
-                        : 'glass text-white/80 hover:text-white hover:bg-white/20'
+                        ? 'bg-slate-900 text-white shadow-md'
+                        : 'glass text-slate-100 hover:text-white hover:bg-white/20'
                     }`}
                   >
                     {dist}
@@ -617,12 +617,12 @@ export default function HomePage() {
 
               {/* Popular categories */}
               <div className="flex items-center gap-2 mt-3 flex-wrap justify-center relative z-10">
-                <span className="text-white/50 text-xs">Hot:</span>
+                <span className="text-slate-200 text-xs">Hot:</span>
                 {['Lifestyle', 'Couple', 'Kỷ yếu', 'Áo dài', 'Outdoor'].map((tag) => (
                   <Link
                     key={tag}
                     href={`/photographers?style=${tag}`}
-                    className="text-xs text-white/70 hover:text-white glass px-3 py-1 rounded-full transition-colors duration-200"
+                    className="text-xs text-slate-100 hover:text-white glass px-3 py-1 rounded-full transition-colors duration-200"
                   >
                     {tag}
                   </Link>
@@ -646,7 +646,7 @@ export default function HomePage() {
                   <div className="text-2xl md:text-3xl font-bold text-white leading-none truncate">
                     {stat.value}
                   </div>
-                  <div className="text-[11px] sm:text-xs text-white/60 mt-1 truncate">
+                  <div className="text-xs text-slate-200 mt-1 truncate">
                     {stat.label}
                   </div>
                 </div>
@@ -677,9 +677,9 @@ export default function HomePage() {
               <Badge variant="secondary" className="mb-3">Phong cách chụp</Badge>
               <h2 className="text-3xl md:text-4xl font-black mb-4">
                 Mọi phong cách,{' '}
-                <span className="text-gradient">mọi khoảnh khắc</span>
+                <span className="text-rose-600">mọi khoảnh khắc</span>
               </h2>
-              <p className="text-muted-foreground max-w-xl mx-auto">
+              <p className="text-slate-600 max-w-xl mx-auto">
                 Từ street style đến concept photography — FLASHY có nhiếp ảnh gia cho mọi nhu cầu của bạn
               </p>
             </motion.div>
@@ -712,7 +712,7 @@ export default function HomePage() {
                   {/* Text */}
                   <div className="absolute inset-0 flex flex-col justify-end p-3">
                     <span className="text-white font-bold text-sm leading-tight drop-shadow-md">{cat.label}</span>
-                    <span className="text-white/70 text-[10px] mt-0.5 leading-tight">{cat.desc}</span>
+                    <span className="text-slate-200 text-xs mt-0.5 leading-tight">{cat.desc}</span>
                   </div>
                   {/* Hover arrow */}
                   <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -740,12 +740,12 @@ export default function HomePage() {
                     }}
                     className={`group flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 shrink-0 cursor-pointer ${
                       isActive
-                        ? 'bg-gradient-to-r from-purple-600 to-pink-500 text-white border-transparent shadow-md shadow-purple-500/25 ring-2 ring-purple-400/40'
-                        : 'bg-white dark:bg-card text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-border/80 shadow-sm hover:border-violet-300 dark:hover:border-violet-500 hover:text-violet-700 dark:hover:text-violet-300 hover:shadow-md hover:-translate-y-0.5'
+                        ? 'bg-slate-900 text-white border-transparent shadow-md'
+                        : 'bg-white dark:bg-card text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-border/80 shadow-sm hover:border-slate-300 dark:hover:border-slate-500 hover:text-slate-900 dark:hover:text-white hover:shadow-md hover:-translate-y-0.5'
                     }`}
                   >
                     <Icon className={`w-4 h-4 transition-transform duration-200 group-hover:scale-110 ${
-                      isActive ? 'text-white' : 'text-violet-600 dark:text-violet-400'
+                      isActive ? 'text-white' : 'text-rose-600 dark:text-rose-400'
                     }`} />
                     <span>{cat.label}</span>
                   </Link>
@@ -762,9 +762,9 @@ export default function HomePage() {
           <div className="text-center mb-12">
             <Badge variant="secondary" className="mb-3">Gói dịch vụ</Badge>
             <h2 className="text-3xl md:text-4xl font-black mb-4">
-              Bắt đầu từ <span className="text-gradient">350.000đ</span>
+              Bắt đầu từ <span className="text-rose-600">350.000đ</span>
             </h2>
-            <p className="text-muted-foreground max-w-xl mx-auto">
+            <p className="text-slate-600 max-w-xl mx-auto">
               Gói chụp linh hoạt phù hợp với mọi ngân sách và mục đích
             </p>
           </div>
@@ -784,7 +784,7 @@ export default function HomePage() {
                     <div className={`h-28 bg-gradient-to-br ${pkg.color} p-5 flex items-end`}>
                       <span className="text-3xl">{pkg.icon}</span>
                       {pkg.popular && (
-                        <span className="absolute top-3 right-3 px-2 py-1 rounded-full bg-white/20 text-white text-xs font-semibold">
+                        <span className="absolute top-3 right-3 px-2 py-1 rounded-full bg-slate-900/90 text-white text-xs font-semibold">
                           Phổ biến ✨
                         </span>
                       )}
@@ -792,7 +792,7 @@ export default function HomePage() {
                     {/* Content */}
                     <div className="bg-card border border-t-0 border-border/50 p-4 rounded-b-2xl">
                       <h3 className="font-bold text-base mb-1">{pkg.name}</h3>
-                      <p className="text-2xl font-black text-primary mb-3">{pkg.price}</p>
+                      <p className="text-2xl font-black text-slate-900 dark:text-white mb-3">{pkg.price}</p>
                       <div className="space-y-1.5 text-sm text-muted-foreground">
                         <div className="flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5" />
@@ -858,7 +858,7 @@ export default function HomePage() {
                       transition={{ delay: i * 0.1 }}
                     >
                       <Link href={`/photographers/${photographer.slug}`}>
-                        <div className="photographer-card group overflow-hidden rounded-2xl border border-border/60 hover:border-violet-300 hover:shadow-2xl transition-all duration-300 bg-card">
+                        <div className="photographer-card group overflow-hidden rounded-2xl border border-border/60 hover:border-slate-300 hover:shadow-2xl transition-all duration-300 bg-card">
 
                           {/* Portfolio 2×2 Grid */}
                           {portfolioPhotos && portfolioPhotos.length >= 4 ? (
@@ -878,7 +878,7 @@ export default function HomePage() {
                               </div>
                               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10 pointer-events-none" />
                               {/* Hover: xem portfolio */}
-                              <div className="absolute inset-0 bg-violet-900/65 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                              <div className="absolute inset-0 bg-slate-900/65 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                                 <span className="text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/50 backdrop-blur-sm">
                                   👁 Xem {portfolioPhotos.length} ảnh portfolio
                                 </span>
@@ -887,15 +887,15 @@ export default function HomePage() {
                               <div className="absolute bottom-2 right-2 flex items-center gap-1 glass px-2 py-1 rounded-full">
                                 <Star className="w-3 h-3 text-amber-400 fill-amber-400" />
                                 <span className="text-white text-xs font-bold">{formatRating(photographer.rating)}</span>
-                                <span className="text-white/60 text-xs">({photographer.reviews})</span>
+                                <span className="text-slate-200 text-xs">({photographer.reviews})</span>
                               </div>
                               {/* Badges */}
                               <div className="absolute top-2 left-2 flex gap-1 flex-wrap">
                                 {(photographer as any).is_sponsored && (
-                                  <span className="px-2 py-0.5 rounded-full bg-amber-500/90 text-white text-[10px] font-semibold">Nổi bật</span>
+                                  <span className="px-2 py-0.5 rounded-full bg-amber-700 text-white text-xs font-semibold">Nổi bật</span>
                                 )}
                                 {(photographer as any).badge && (
-                                  <span className="px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">{(photographer as any).badge}</span>
+                                  <span className="px-2 py-0.5 rounded-full bg-black/70 text-white text-xs font-semibold">{(photographer as any).badge}</span>
                                 )}
                               </div>
                             </div>
@@ -914,14 +914,14 @@ export default function HomePage() {
                                 <span className="text-white text-xs font-bold">
                                   {photographer.reviews > 0 ? formatRating(photographer.rating) : 'Mới'}
                                 </span>
-                                <span className="text-white/60 text-xs">({photographer.reviews})</span>
+                                <span className="text-slate-200 text-xs">({photographer.reviews})</span>
                               </div>
                               <div className="absolute top-2 left-2 flex gap-1 flex-wrap">
                                 {(photographer as any).is_sponsored && (
-                                  <span className="px-2 py-0.5 rounded-full bg-amber-500/90 text-white text-[10px] font-semibold">Tài trợ</span>
+                                  <span className="px-2 py-0.5 rounded-full bg-amber-700 text-white text-xs font-semibold">Tài trợ</span>
                                 )}
                                 {(photographer as any).badge && (
-                                  <span className="px-2 py-0.5 rounded-full bg-black/50 text-white text-[10px] font-semibold">{(photographer as any).badge}</span>
+                                  <span className="px-2 py-0.5 rounded-full bg-black/70 text-white text-xs font-semibold">{(photographer as any).badge}</span>
                                 )}
                               </div>
                             </div>
@@ -939,10 +939,10 @@ export default function HomePage() {
                                   <div className="flex items-center gap-1">
                                     <span className="font-semibold text-sm truncate">{photographer.name}</span>
                                     {(photographer as any).is_verified && (
-                                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
                                     )}
                                   </div>
-                                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                  <div className="flex items-center gap-1 text-xs text-slate-600">
                                     <MapPin className="w-3 h-3 flex-shrink-0" />
                                     <span className="truncate">{(photographer as any).location}</span>
                                   </div>
@@ -952,16 +952,16 @@ export default function HomePage() {
 
                             <div className="flex flex-wrap gap-1 mb-3">
                               {((photographer as any).specialty as string).split(' · ').slice(0, 2).map((s: string) => (
-                                <span key={s} className="text-[10px] font-medium bg-violet-50 text-violet-700 border border-violet-100 px-2 py-0.5 rounded-md">{s}</span>
+                                <span key={s} className="text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200 px-2 py-0.5 rounded-md">{s}</span>
                               ))}
                             </div>
 
                             <div className="flex items-center justify-between">
                               <div>
-                                <span className="text-xs text-muted-foreground">Từ</span>
-                                <span className="font-bold text-primary ml-1">{formatVND((photographer as any).starting_price)}</span>
+                                <span className="text-xs text-slate-600">Từ</span>
+                                <span className="font-bold text-slate-900 ml-1">{formatVND((photographer as any).starting_price)}</span>
                               </div>
-                              <Button size="sm" className="h-7 px-3 text-xs bg-primary">
+                              <Button size="sm" className="h-7 px-3 text-xs bg-slate-900 text-white hover:bg-slate-800">
                                 Đặt ngay
                               </Button>
                             </div>
@@ -992,7 +992,7 @@ export default function HomePage() {
             <Badge variant="secondary" className="mb-3">Cách hoạt động</Badge>
             <h2 className="text-3xl md:text-4xl font-black mb-4">
               Đặt lịch chụp trong{' '}
-              <span className="text-gradient">4 bước đơn giản</span>
+              <span className="text-rose-600">4 bước đơn giản</span>
             </h2>
           </div>
 
@@ -1008,23 +1008,25 @@ export default function HomePage() {
               >
                 {/* Connector line */}
                 {i < HOW_IT_WORKS.length - 1 && (
-                  <div className="hidden md:block absolute top-8 left-[60%] w-[80%] h-0.5 bg-gradient-to-r from-border to-transparent" />
+                  <div className="hidden md:block absolute top-6 left-[60%] w-[80%] h-0.5 bg-gradient-to-r from-border to-transparent" />
                 )}
 
                 <div className="relative z-10">
-                  <div className="w-16 h-16 rounded-2xl bg-brand mx-auto mb-4 flex items-center justify-center shadow-glow-purple">
-                    <step.icon className="w-7 h-7 text-white" />
+                  <div className="inline-flex items-center justify-center gap-2.5 mb-3">
+                    <div className="w-10 h-10 rounded-xl bg-brand flex items-center justify-center shadow-sm">
+                      <step.icon className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="text-3xl font-black text-slate-600">{step.step}</div>
                   </div>
-                  <div className="text-3xl font-black text-primary/20 mb-2">{step.step}</div>
                   <h3 className="font-bold text-base mb-2">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{step.desc}</p>
+                  <p className="text-sm text-slate-600 leading-relaxed">{step.desc}</p>
                 </div>
               </motion.div>
             ))}
           </div>
 
           <div className="text-center mt-12">
-            <Button size="xl" className="bg-brand text-white shadow-glow-purple" asChild>
+            <Button size="xl" className="bg-brand text-white shadow-md" asChild>
               <Link href="/photographers" className="gap-2">
                 Tìm thợ chụp ngay <Sparkles className="w-5 h-5" />
               </Link>
@@ -1036,47 +1038,47 @@ export default function HomePage() {
       {/* ============ LOYALTY SECTION ============ */}
       <section className="py-20 bg-background overflow-hidden">
         <div className="container mx-auto px-4 max-w-6xl">
-          <div className="relative rounded-3xl bg-gradient-to-br from-violet-600 via-purple-700 to-pink-600 overflow-hidden p-8 sm:p-10 md:p-14 shadow-2xl">
+          <div className="relative rounded-3xl bg-slate-900 overflow-hidden p-8 sm:p-10 md:p-14 shadow-2xl">
             {/* Background pattern & ambient glows */}
-            <div className="absolute inset-0 pointer-events-none opacity-25">
-              <div className="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-pink-400/40 blur-3xl" />
-              <div className="absolute -bottom-16 -left-16 w-80 h-80 rounded-full bg-violet-400/40 blur-3xl" />
-              <div className="absolute top-1/2 right-1/4 w-56 h-56 rounded-full bg-amber-300/30 blur-2xl" />
+            <div className="absolute inset-0 pointer-events-none opacity-20">
+              <div className="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-rose-500/30 blur-3xl" />
+              <div className="absolute -bottom-16 -left-16 w-80 h-80 rounded-full bg-slate-600/30 blur-3xl" />
+              <div className="absolute top-1/2 right-1/4 w-56 h-56 rounded-full bg-amber-300/30 blur-2xl translate-x-[1px]" />
               <div className="absolute top-8 right-12 w-28 h-28 rounded-full border border-white/10" />
             </div>
 
             <div className="relative z-10 grid md:grid-cols-2 gap-10 items-center">
               <div>
                 <Badge className="bg-white/20 text-white border-white/30 mb-4 backdrop-blur-xs">
-                  <Award className="w-3.5 h-3.5 mr-1 text-amber-300" />
+                  <Award className="w-3.5 h-3.5 mr-1 text-amber-200" />
                   Flashy Coins & Đổi quà
                 </Badge>
                 <h2 className="text-3xl md:text-4xl font-black text-white mb-4 leading-tight">
                   Tích điểm mỗi buổi chụp, đổi quà liền tay!
                 </h2>
-                <p className="text-white/80 mb-6 leading-relaxed text-sm md:text-base">
+                <p className="text-slate-200 mb-6 leading-relaxed text-sm md:text-base">
                   Kiếm Flashy Coins sau mỗi đơn hoàn thành. Đổi điểm lấy voucher giảm giá, cafe miễn phí, và nhiều ưu đãi độc quyền dành cho khách hàng thân thiết.
                 </p>
-                <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+                <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-8 border-t border-b border-white/15 py-3">
                   {[
                     { tier: '🟤 Rookie', coins: '0–199 xu' },
                     { tier: '💜 Creator', coins: '200–499 xu' },
                     { tier: '⭐ Icon', coins: '500+ xu' },
                   ].map((tier) => (
-                    <div key={tier.tier} className="bg-white/10 backdrop-blur-xs rounded-xl p-3 text-center border border-white/10 hover:bg-white/15 transition-colors">
+                    <div key={tier.tier} className="text-center">
                       <div className="font-semibold text-white text-xs sm:text-sm mb-1">{tier.tier}</div>
-                      <div className="text-white/70 text-[11px] sm:text-xs">{tier.coins}</div>
+                      <div className="text-slate-200 text-xs">{tier.coins}</div>
                     </div>
                   ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <Button size="lg" className="bg-white text-violet-700 hover:bg-white/90 font-bold shadow-lg" asChild>
+                  <Button size="lg" className="bg-white text-slate-900 hover:bg-slate-100 font-bold shadow-lg" asChild>
                     <Link href="/register" className="gap-2">
                       Tham gia tích xu ngay <ArrowRight className="w-4 h-4" />
                     </Link>
                   </Button>
-                  <div className="text-white/75 text-xs flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Tự động hoàn xu sau mỗi đơn hoàn tất
+                  <div className="text-slate-200 text-xs flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-200" /> Tự động hoàn xu sau mỗi đơn hoàn tất
                   </div>
                 </div>
               </div>
@@ -1098,33 +1100,33 @@ export default function HomePage() {
                   }}
                   className="absolute -top-12 -right-3 sm:-top-14 sm:-right-6 md:-top-16 md:-right-8 z-20 pointer-events-none"
                 >
-                  <div className="relative w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-2xl overflow-hidden border-2 border-white/40 shadow-2xl ring-4 ring-white/10 bg-purple-900/60 backdrop-blur-sm group">
+                  <div className="relative w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 rounded-2xl overflow-hidden border-2 border-white/40 shadow-2xl ring-4 ring-white/10 bg-slate-800 group">
                     <Image
                       src="/flashy-coins-mascot.jpg"
                       alt="FLASHY Mascot - Coins & Voucher"
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-purple-950/50 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
                   </div>
                   
                   {/* Floating Voucher Badge attached to Mascot */}
-                  <div className="absolute -bottom-2 -left-4 bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-slate-950 font-black text-[10px] sm:text-xs px-2.5 py-1 rounded-full shadow-xl flex items-center gap-1 border border-white/60 whitespace-nowrap animate-pulse">
+                  <div className="absolute -bottom-2 -left-4 bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 text-slate-950 font-black text-xs px-2.5 py-1 rounded-full shadow-xl flex items-center gap-1 border border-white/60 whitespace-nowrap">
                     <Ticket className="w-3 h-3 text-slate-950" />
                     VOUCHER 50K
                   </div>
                   
                   {/* Floating Gold Coin Badge */}
-                  <div className="absolute -top-2 -left-2 bg-amber-400 text-slate-900 font-bold text-[9px] px-2 py-0.5 rounded-full shadow-md flex items-center gap-0.5 border border-amber-200">
+                  <div className="absolute -top-2 -left-2 bg-amber-400 text-slate-900 font-bold text-xs px-2 py-0.5 rounded-full shadow-md flex items-center gap-0.5 border border-amber-200">
                     <Coins className="w-2.5 h-2.5" /> +2% Xu
                   </div>
                 </motion.div>
 
                 {/* Loyalty Balance Card */}
-                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 sm:p-7 border border-white/20 shadow-xl relative z-10">
+                <div className="border-t md:border-t-0 md:border-l border-slate-700/60 pt-6 md:pt-0 md:pl-8 relative z-10">
                   <div className="flex items-center gap-3 mb-4 pr-20 md:pr-24">
-                    <div className="w-11 h-11 rounded-xl bg-amber-400/30 flex items-center justify-center shrink-0 border border-amber-300/40">
-                      <Coins className="w-6 h-6 text-amber-300" />
+                    <div className="w-11 h-11 rounded-xl bg-amber-400/20 flex items-center justify-center shrink-0 border border-amber-300/40">
+                      <Coins className="w-6 h-6 text-amber-200" />
                     </div>
                     <div>
                       <div className="text-white font-semibold text-sm">Ví xu FLASHY của bạn</div>
@@ -1135,7 +1137,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="text-4xl font-black text-white mb-2 tracking-tight">
-                    {userCoins} <span className="text-2xl font-bold text-amber-300">xu</span>
+                    {userCoins} <span className="text-2xl font-bold text-amber-200">xu</span>
                   </div>
 
                   <div className="w-full bg-white/15 rounded-full h-2.5 mb-2 overflow-hidden">
@@ -1144,7 +1146,7 @@ export default function HomePage() {
                       style={{ width: `${Math.min(100, Math.max(10, (userCoins / 500) * 100))}%` }}
                     />
                   </div>
-                  <p className="text-white/80 text-xs">
+                  <p className="text-slate-200 text-xs">
                     {userCoins < 200
                       ? `Tích thêm ${200 - userCoins} xu để nâng cấp Creator 💜`
                       : userCoins < 500
@@ -1158,12 +1160,12 @@ export default function HomePage() {
                       { label: 'Đổi xu lấy voucher trừ trực tiếp', desc: '10 xu = 1.000đ trừ thẳng vào đơn', value: '10 xu = 1K' },
                       { label: 'Voucher ưu đãi tháng sinh nhật', desc: 'Giảm 20% gói chụp dành riêng cho thành viên', value: '-20%' },
                     ].map((item, i) => (
-                      <div key={i} className="flex items-center justify-between text-xs py-2 border-t border-white/10">
+                      <div key={i} className="flex items-center justify-between text-xs py-2 border-t border-white/15">
                         <div>
                           <div className="text-white font-medium">{item.label}</div>
-                          <div className="text-white/60 text-[11px]">{item.desc}</div>
+                          <div className="text-slate-200 text-xs">{item.desc}</div>
                         </div>
-                        <span className="text-amber-300 font-bold ml-2 shrink-0 bg-white/10 px-2 py-0.5 rounded border border-white/10">
+                        <span className="text-amber-200 font-bold ml-2 shrink-0 bg-white/10 px-2 py-0.5 rounded border border-white/15">
                           {item.value}
                         </span>
                       </div>
@@ -1184,7 +1186,7 @@ export default function HomePage() {
             <h2 className="text-3xl md:text-4xl font-black mb-3">
               Trải nghiệm thực tế tại FLASHY
             </h2>
-            <p className="text-muted-foreground text-sm max-w-xl mx-auto">
+            <p className="text-slate-600 text-sm max-w-xl mx-auto">
               100% đánh giá minh bạch được đối soát qua hệ thống nghiệm thu ảnh và ký quỹ Escrow bảo vệ khách hàng
             </p>
           </div>
@@ -1228,24 +1230,24 @@ export default function HomePage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.1 }}
-                    className="bg-card border border-border/60 hover:border-violet-500/40 rounded-2xl p-5 shadow-sm hover:shadow-premium transition-all duration-300 flex flex-col justify-between group"
+                    className="bg-card border border-border/60 hover:border-slate-300 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
                   >
                     <div>
                       {/* Customer Info & Star rating */}
                       <div className="flex items-center justify-between gap-2 mb-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <Avatar className="w-10 h-10 border-2 border-violet-100 dark:border-violet-900/40 shrink-0">
+                          <Avatar className="w-10 h-10 border-2 border-slate-200 shrink-0">
                             <AvatarImage src={review.avatar} alt={review.name} />
                             <AvatarFallback>{review.name[0]}</AvatarFallback>
                           </Avatar>
                           <div className="min-w-0">
                             <div className="font-bold text-sm text-foreground truncate flex items-center gap-1.5">
                               {review.name}
-                              <span className="inline-flex items-center text-[10px] text-emerald-600 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded-full border border-emerald-200/60">
+                              <span className="inline-flex items-center text-xs text-emerald-700 dark:text-emerald-400 font-medium bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded-full border border-emerald-200/60">
                                 <ShieldCheck className="w-2.5 h-2.5 mr-0.5" /> Xác thực
                               </span>
                             </div>
-                            <div className="text-[11px] text-muted-foreground truncate">
+                            <div className="text-xs text-slate-600 truncate">
                               {review.date} · Gói {review.package}
                             </div>
                           </div>
@@ -1258,14 +1260,14 @@ export default function HomePage() {
                       </div>
 
                       {/* Side-by-side Review Content + Completed Product Photo */}
-                      <div className="flex gap-3.5 items-stretch my-3 bg-muted/20 dark:bg-muted/10 p-3 rounded-xl border border-border/40">
+                      <div className="flex gap-3.5 items-stretch my-3 py-1">
                         {/* Left: Review Text & Photographer info */}
                         <div className="flex-1 min-w-0 flex flex-col justify-between">
                           <p className="text-xs sm:text-sm text-foreground/85 leading-relaxed italic line-clamp-4">
                             &ldquo;{review.content}&rdquo;
                           </p>
-                          <div className="mt-2 pt-2 border-t border-border/30 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                            <Camera className="w-3 h-3 text-violet-500 shrink-0" />
+                          <div className="mt-2 pt-2 border-t border-border/30 flex items-center gap-1.5 text-xs text-slate-600">
+                            <Camera className="w-3 h-3 text-rose-600 shrink-0" />
                             <span className="truncate">Thợ: <strong className="text-foreground font-semibold">{review.photographer}</strong></span>
                           </div>
                         </div>
@@ -1288,8 +1290,8 @@ export default function HomePage() {
                             sizes="(max-width: 768px) 120px, 120px"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-90" />
-                          <span className="absolute bottom-1.5 inset-x-1 text-center bg-black/60 backdrop-blur-xs text-white text-[9px] font-medium py-0.5 px-1 rounded flex items-center justify-center gap-1">
-                            <Sparkles className="w-2.5 h-2.5 text-amber-300 shrink-0" />
+                          <span className="absolute bottom-1.5 inset-x-1 text-center bg-black/70 backdrop-blur-xs text-white text-xs font-medium py-0.5 px-1 rounded flex items-center justify-center gap-1">
+                            <Sparkles className="w-2.5 h-2.5 text-amber-200 shrink-0" />
                             Ảnh nghiệm thu
                           </span>
                           <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/50 text-white flex items-center justify-center opacity-0 group-hover/photo:opacity-100 transition-opacity">
@@ -1300,11 +1302,11 @@ export default function HomePage() {
                     </div>
 
                     {/* Footer: Escrow Verified badge */}
-                    <div className="flex items-center justify-between pt-2 border-t border-border/40 text-[11px] text-muted-foreground">
-                      <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+                    <div className="flex items-center justify-between pt-2 border-t border-border/40 text-xs text-slate-600">
+                      <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
                         <CheckCircle className="w-3 h-3" /> Nghiệm thu Escrow 100%
                       </span>
-                      <span className="text-[10px] text-muted-foreground/80">Ảnh thợ chụp cho khách</span>
+                      <span className="text-xs text-slate-600">Ảnh thợ chụp cho khách</span>
                     </div>
                   </motion.div>
                 ))}
@@ -1322,9 +1324,9 @@ export default function HomePage() {
               <Badge variant="secondary" className="mb-4">Dành cho nhiếp ảnh gia</Badge>
               <h2 className="text-3xl md:text-4xl font-black mb-4">
                 Biến đam mê thành{' '}
-                <span className="text-gradient">thu nhập</span>
+                <span className="text-rose-600">thu nhập</span>
               </h2>
-              <p className="text-muted-foreground leading-relaxed mb-6">
+              <p className="text-slate-600 leading-relaxed mb-6">
                 Tham gia cộng đồng nhiếp ảnh gia freelance tài năng. Thiết lập lịch theo ý bạn, nhận đơn hàng tự động, nhận thanh toán an toàn qua hệ thống escrow.
               </p>
               <div className="space-y-3 mb-8">
@@ -1336,13 +1338,13 @@ export default function HomePage() {
                   'Hỗ trợ 24/7 từ đội ngũ FLASHY',
                 ].map((benefit) => (
                   <div key={benefit} className="flex items-center gap-2 text-sm">
-                    <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                    <CheckCircle className="w-4 h-4 text-emerald-700 flex-shrink-0" />
                     <span>{benefit}</span>
                   </div>
                 ))}
               </div>
               <div className="flex items-center gap-3">
-                <Button size="lg" className="bg-brand text-white shadow-glow-purple" asChild>
+                <Button size="lg" className="bg-brand text-white shadow-sm" asChild>
                   <Link href="/become-photographer">Đăng ký ngay</Link>
                 </Button>
                 <Button variant="ghost" size="lg" asChild>
@@ -1354,26 +1356,26 @@ export default function HomePage() {
               </div>
             </div>
             <div className="relative">
-              <div className="bg-gradient-to-br from-violet-50 to-pink-50 dark:from-violet-950/30 dark:to-pink-950/30 rounded-2xl p-6 border border-border">
+              <div className="bg-slate-50 dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800">
                 <div className="text-center mb-6">
-                  <TrendingUp className="w-12 h-12 text-violet-500 mx-auto mb-3" />
+                  <TrendingUp className="w-10 h-10 text-rose-600 mx-auto mb-3" />
                   <h3 className="font-bold text-xl mb-1">Thu nhập trung bình</h3>
-                  <p className="text-muted-foreground text-sm">Nhiếp ảnh gia active trên FLASHY</p>
+                  <p className="text-slate-600 dark:text-slate-300 text-sm">Nhiếp ảnh gia active trên FLASHY</p>
                 </div>
                 <div className="space-y-3">
                   {[
                     { label: 'FLASHY EXPRESS × 15/tháng', income: '~4.46M' },
                     { label: 'FLASHY CASUAL × 10/tháng', income: '~6.8M' },
                     { label: 'FLASHY PRO × 8/tháng', income: '~10.2M' },
-                    { label: 'Mixed CP3 (Top Performer)', income: '~15M–25M' },
+                    { label: 'Mixed Packages (Top Performer)', income: '~15M–25M' },
                   ].map((item) => (
                     <div key={item.label} className="flex items-center justify-between text-sm py-2 border-b border-border last:border-0">
-                      <span className="text-muted-foreground">{item.label}</span>
-                      <span className="font-bold text-emerald-600">{item.income}đ</span>
+                      <span className="text-slate-600 dark:text-slate-300">{item.label}</span>
+                      <span className="font-bold text-emerald-700 dark:text-emerald-400">{item.income}đ</span>
                     </div>
                   ))}
                 </div>
-                <p className="text-xs text-muted-foreground mt-4 text-center">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-4 text-center">
                   * Ước tính minh họa. Thu nhập thực tế phụ thuộc vào hiệu suất và số đơn.
                 </p>
               </div>
@@ -1441,20 +1443,17 @@ export default function HomePage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <div className="w-16 h-16 rounded-2xl bg-brand mx-auto mb-6 flex items-center justify-center shadow-glow-purple">
-              <Camera className="w-8 h-8 text-white" />
-            </div>
             <h2 className="text-4xl md:text-5xl font-black text-white mb-4">
               Sẵn sàng tạo nên<br />
-              <span className="text-gradient">những bức ảnh đẹp?</span>
+              <span className="text-rose-400">những bức ảnh đẹp?</span>
             </h2>
-            <p className="text-white/70 text-lg mb-10 max-w-xl mx-auto">
+            <p className="text-slate-200 text-lg mb-10 max-w-xl mx-auto">
               {isClientLoaded && dynamicStats.photographersCount > 0
                 ? `Hơn ${dynamicStats.photographersCount}+ nhiếp ảnh gia đã sẵn sàng phục vụ bạn ngay hôm nay`
                 : 'Cộng đồng nhiếp ảnh gia freelance tài năng sẵn sàng phục vụ bạn ngay hôm nay'}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="xl" className="bg-brand text-white hover:opacity-90 shadow-glow-purple font-bold" asChild>
+              <Button size="xl" className="bg-brand text-white hover:opacity-90 shadow-md font-bold" asChild>
                 <Link href="/photographers" className="gap-2">
                   Tìm thợ chụp ngay <Sparkles className="w-5 h-5" />
                 </Link>
@@ -1462,7 +1461,7 @@ export default function HomePage() {
               <Button
                 size="xl"
                 variant="outline"
-                className="border-2 border-violet-500/50 bg-slate-900/80 text-white font-bold backdrop-blur-sm shadow-sm transition-all duration-300 hover:border-amber-400 hover:bg-gradient-to-r hover:from-violet-600/30 hover:to-orange-500/30 hover:text-white hover:shadow-glow-purple"
+                className="border-2 border-slate-500 bg-slate-900/80 text-white font-bold backdrop-blur-sm shadow-sm transition-all duration-300 hover:border-amber-400 hover:bg-slate-800 hover:text-white"
                 asChild
               >
                 <Link href="/register">Tạo tài khoản miễn phí</Link>

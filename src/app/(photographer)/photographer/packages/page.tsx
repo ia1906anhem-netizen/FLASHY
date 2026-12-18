@@ -222,12 +222,10 @@ export default function PhotographerPackagesPage() {
       {/* Empty State when no packages exist */}
       {isLoaded && packages.length === 0 ? (
         <div className="bg-white rounded-3xl p-10 md:p-14 border border-slate-200 text-center shadow-sm max-w-lg mx-auto">
-          <div className="w-16 h-16 rounded-3xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto mb-4">
-            <Package className="w-8 h-8" />
-          </div>
-          <h3 className="text-lg font-black text-slate-900 mb-1.5">
+          <Package className="w-8 h-8 text-slate-500 mx-auto mb-3" />
+          <h2 className="text-lg font-black text-slate-900 mb-1.5">
             Chưa có gói dịch vụ nào được kích hoạt
-          </h3>
+          </h2>
           <p className="text-xs text-slate-500 mb-6 leading-relaxed max-w-sm mx-auto">
             Khách hàng chỉ có thể đặt lịch khi bạn đã thiết lập ít nhất một gói chụp. Bạn có thể kích hoạt nhanh bộ gói chụp tiêu chuẩn của FLASHY hoặc tạo gói mới theo phong cách riêng.
           </p>

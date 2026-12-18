@@ -22,7 +22,7 @@ import { formatVND } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { getStoredBookings, updateBookingStatus, PersistentBooking } from '@/lib/data/booking-store'
+import { getBookingsForCurrentPhotographer, updateBookingStatus, PersistentBooking } from '@/lib/data/booking-store'
 
 export default function PhotographerBookingsManagementPage() {
   const [filter, setFilter] = useState<'all' | 'upcoming' | 'delivering' | 'completed'>('all')
@@ -30,7 +30,7 @@ export default function PhotographerBookingsManagementPage() {
   const [isLoaded, setIsLoaded] = useState(false)
 
   const loadData = () => {
-    const list = getStoredBookings()
+    const list = getBookingsForCurrentPhotographer()
     setBookings(list)
     setIsLoaded(true)
   }
@@ -44,7 +44,7 @@ export default function PhotographerBookingsManagementPage() {
 
   const filtered = bookings.filter((b) => {
     if (filter === 'upcoming') {
-      return ['CONFIRMED', 'PHOTOGRAPHER_ARRIVED', 'SHOOTING'].includes(b.status)
+      return ['ESCROW_LOCKED', 'CONFIRMED', 'PHOTOGRAPHER_ARRIVED', 'SHOOTING'].includes(b.status)
     }
     if (filter === 'delivering') {
       return ['EDITING', 'PHOTOS_DELIVERED'].includes(b.status)
@@ -64,7 +64,7 @@ export default function PhotographerBookingsManagementPage() {
   }
 
   const upcomingCount = bookings.filter((b) =>
-    ['CONFIRMED', 'PHOTOGRAPHER_ARRIVED', 'SHOOTING'].includes(b.status)
+    ['ESCROW_LOCKED', 'CONFIRMED', 'PHOTOGRAPHER_ARRIVED', 'SHOOTING'].includes(b.status)
   ).length
   const deliveringCount = bookings.filter((b) => ['EDITING', 'PHOTOS_DELIVERED'].includes(b.status)).length
   const completedCount = bookings.filter((b) => ['ACCEPTED', 'COMPLETED'].includes(b.status)).length
@@ -107,12 +107,10 @@ export default function PhotographerBookingsManagementPage() {
       {/* Empty State when no bookings exist (như 1 web mới) */}
       {isLoaded && filtered.length === 0 ? (
         <div className="bg-white rounded-3xl p-10 md:p-14 border border-slate-200 text-center shadow-sm max-w-lg mx-auto">
-          <div className="w-16 h-16 rounded-3xl bg-violet-50 text-violet-600 flex items-center justify-center mx-auto mb-4">
-            <Camera className="w-8 h-8" />
-          </div>
-          <h3 className="text-lg font-black text-slate-900 mb-1.5">
+          <Camera className="w-8 h-8 text-slate-500 mx-auto mb-3" />
+          <h2 className="text-lg font-black text-slate-900 mb-1.5">
             {filter === 'all' ? 'Chưa có đơn chụp nào' : 'Không có buổi chụp trong mục này'}
-          </h3>
+          </h2>
           <p className="text-xs text-slate-500 mb-6 leading-relaxed max-w-sm mx-auto">
             {filter === 'all'
               ? 'Khi khách hàng đặt lịch với bạn qua FLASHY, thông tin đơn, ngày giờ, địa điểm và trạng thái cọc sẽ tự động hiển thị tại đây.'
@@ -194,7 +192,7 @@ export default function PhotographerBookingsManagementPage() {
                 <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     {/* Step 1: Arrived */}
-                    {b.status === 'CONFIRMED' && (
+                    {(b.status === 'ESCROW_LOCKED' || b.status === 'CONFIRMED') && (
                       <Button
                         size="sm"
                         onClick={() => handleUpdateStatus(b.id, 'PHOTOGRAPHER_ARRIVED')}

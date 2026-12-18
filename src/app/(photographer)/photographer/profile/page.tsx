@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import {
   Camera,
@@ -23,6 +23,11 @@ import {
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
+import {
+  getBookingsForCurrentPhotographer,
+  getCurrentSessionUser,
+  isCurrentPhotographerVerified,
+} from '@/lib/data/booking-store'
 
 const AVAILABLE_SPECIALTIES = [
   'Lifestyle',
@@ -53,8 +58,32 @@ const DISTRICTS = [
 
 export default function PhotographerProfilePage() {
   const [savedSuccess, setSavedSuccess] = useState(false)
-  const [displayName, setDisplayName] = useState('Trần Minh Trí')
-  const [handle, setHandle] = useState('tri-tran-photo')
+  const [displayName, setDisplayName] = useState('Nhiếp ảnh gia FLASHY')
+  const [handle, setHandle] = useState('flashy-photographer')
+  const [isVerified, setIsVerified] = useState(false)
+  const [reviewStats, setReviewStats] = useState<{ avg: number; count: number }>({ avg: 0, count: 0 })
+
+  useEffect(() => {
+    const user = getCurrentSessionUser()
+    if (user.full_name) {
+      setDisplayName(user.full_name)
+    } else if (user.email) {
+      setDisplayName(user.email.split('@')[0])
+    }
+    if (user.email) {
+      setHandle(user.email.split('@')[0].replace(/[^a-zA-Z0-9_-]/g, '-'))
+    }
+    setIsVerified(isCurrentPhotographerVerified())
+
+    const myBookings = getBookingsForCurrentPhotographer()
+    const reviewed = myBookings.filter((b) => b.review && typeof b.review.rating === 'number' && b.review.rating > 0)
+    if (reviewed.length > 0) {
+      const avg = reviewed.reduce((sum, b) => sum + (b.review?.rating || 0), 0) / reviewed.length
+      setReviewStats({ avg, count: reviewed.length })
+    } else {
+      setReviewStats({ avg: 0, count: 0 })
+    }
+  }, [])
   const [bio, setBio] = useState(
     'Nhiếp ảnh gia đường phố và phong cách sống tại TP. Hồ Chí Minh với hơn 5 năm kinh nghiệm. Yêu thích bắt trọn những khoảnh khắc tự nhiên, ánh sáng vàng chiều tà và cảm xúc chân thật nhất của bạn.'
   )
@@ -162,16 +191,24 @@ export default function PhotographerProfilePage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-xl font-bold text-slate-900">{displayName}</h2>
-                  <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 gap-1 text-xs">
-                    <ShieldCheck className="h-3 w-3" />
-                    Đã xác minh KYC
-                  </Badge>
+                  {isVerified ? (
+                    <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 gap-1 text-xs">
+                      <ShieldCheck className="h-3 w-3" />
+                      Đã xác minh KYC
+                    </Badge>
+                  ) : (
+                    <Badge className="bg-amber-100 text-amber-800 border-amber-200 gap-1 text-xs">
+                      Chưa xác minh KYC
+                    </Badge>
+                  )}
                 </div>
                 <p className="text-xs text-slate-500 font-mono">flashy.vn/photographers/{handle}</p>
                 <div className="flex items-center gap-3 text-xs text-slate-600 mt-1">
-                  <span className="flex items-center gap-1 text-amber-600 font-semibold">
+                  <span className="flex items-center gap-1 text-amber-700 font-semibold">
                     <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-                    4.95 (48 đánh giá)
+                    {reviewStats.count > 0
+                      ? `${reviewStats.avg.toFixed(2)} (${reviewStats.count} đánh giá)`
+                      : 'Chưa có đánh giá'}
                   </span>
                   <span>•</span>
                   <span>Kinh nghiệm: {experience}</span>

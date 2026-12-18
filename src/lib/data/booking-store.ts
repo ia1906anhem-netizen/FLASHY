@@ -7,8 +7,10 @@ export interface PersistentBooking {
   booking_number: string
   photographer_id: string
   photographer_name: string
+  photographer_email?: string
   photographer_avatar?: string
   photographer_slug?: string
+  customer_id?: string
   customer_name: string
   customer_email?: string
   customer_phone?: string
@@ -32,6 +34,9 @@ export interface PersistentBooking {
   payment_method: string
   status:
     | 'PENDING_PAYMENT'
+    | 'PENDING_DEPOSIT'
+    | 'PENDING_CONFIRMATION'
+    | 'ESCROW_LOCKED'
     | 'PAID_ESCROW'
     | 'CONFIRMED'
     | 'PHOTOGRAPHER_ARRIVED'
@@ -39,7 +44,9 @@ export interface PersistentBooking {
     | 'EDITING'
     | 'DELIVERED'
     | 'PHOTOS_DELIVERED'
+    | 'APPROVED'
     | 'ACCEPTED'
+    | 'SETTLED'
     | 'COMPLETED'
     | 'DISPUTED'
     | 'CANCELLED'
@@ -47,6 +54,11 @@ export interface PersistentBooking {
   status_color: string
   created_at: string
   updated_at: string
+  deposit_claimed_at?: number
+  deposited_at?: number
+  deposit_reject_note?: string
+  deposit_proof_url?: string
+  deposit_reference?: string
   delivered_at?: string
   review_window_ends_at?: string
   accepted_at?: string
@@ -140,15 +152,144 @@ export function getStoredBookings(): PersistentBooking[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) {
-      // Initialize with demo completed booking so customer can test Re-book & Cloud Photo Vault immediately
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_COMPLETED_BOOKINGS))
-      return DEFAULT_COMPLETED_BOOKINGS
+      return []
     }
-    return JSON.parse(raw) as PersistentBooking[]
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed as PersistentBooking[]
   } catch (err) {
     console.error('Failed to parse bookings from localStorage', err)
     return []
   }
+}
+
+export interface SessionUserIdentity {
+  id: string
+  email: string
+  full_name: string
+  role: 'CUSTOMER' | 'PHOTOGRAPHER' | 'ADMIN' | ''
+  is_verified: boolean
+  kyc_status: 'PENDING' | 'VERIFIED' | 'REJECTED'
+  coins: number
+}
+
+export function getCurrentSessionUser(): SessionUserIdentity {
+  if (typeof window === 'undefined') {
+    return {
+      id: '',
+      email: '',
+      full_name: '',
+      role: '',
+      is_verified: false,
+      kyc_status: 'PENDING',
+      coins: 0,
+    }
+  }
+
+  let id = ''
+  let email = ''
+  let full_name = ''
+  let role: SessionUserIdentity['role'] = ''
+  let is_verified = false
+  let kyc_status: SessionUserIdentity['kyc_status'] = 'PENDING'
+  let coins = 0
+
+  try {
+    const rawCurrent = localStorage.getItem('flashy_current_user')
+    if (rawCurrent) {
+      const parsed = JSON.parse(rawCurrent)
+      id = parsed?.id || ''
+      email = (parsed?.email || '').trim().toLowerCase()
+      full_name = parsed?.full_name || parsed?.name || ''
+      role = parsed?.role || ''
+      is_verified = Boolean(parsed?.is_verified)
+      kyc_status = parsed?.kyc_status || (is_verified ? 'VERIFIED' : 'PENDING')
+      coins = Number(parsed?.coins || 0)
+    }
+  } catch {}
+
+  if (!email && typeof document !== 'undefined') {
+    const matchEmail = document.cookie.match(/flashy_email=([^;]+)/)
+    const matchName = document.cookie.match(/flashy_name=([^;]+)/)
+    const matchRole = document.cookie.match(/flashy_role=([^;]+)/)
+    if (matchEmail) {
+      try {
+        email = decodeURIComponent(matchEmail[1]).trim().toLowerCase()
+      } catch {
+        email = matchEmail[1].trim().toLowerCase()
+      }
+    }
+    if (!full_name && matchName) {
+      try {
+        full_name = decodeURIComponent(matchName[1])
+      } catch {
+        full_name = matchName[1]
+      }
+    }
+    if (!role && matchRole) {
+      role = matchRole[1] as SessionUserIdentity['role']
+    }
+  }
+
+  try {
+    if (email) {
+      const rawUsers = localStorage.getItem('flashy_registered_users')
+      if (rawUsers) {
+        const usersMap = JSON.parse(rawUsers)
+        const rec = usersMap?.[email]
+        if (rec) {
+          id = rec.id || id
+          full_name = rec.full_name || full_name
+          is_verified = Boolean(rec.is_verified)
+          kyc_status = rec.kyc_status || (is_verified ? 'VERIFIED' : 'PENDING')
+          coins = Number(rec.coins || coins || 0)
+        }
+      }
+    }
+  } catch {}
+
+  return {
+    id: id || email,
+    email,
+    full_name,
+    role,
+    is_verified,
+    kyc_status,
+    coins,
+  }
+}
+
+export function getBookingsForCurrentPhotographer(): PersistentBooking[] {
+  const user = getCurrentSessionUser()
+  if (!user.id && !user.email) return []
+  return getStoredBookings().filter((b) => {
+    if (user.id && b.photographer_id === user.id) return true
+    if (user.email && b.photographer_id === user.email) return true
+    if (user.email && b.photographer_email && b.photographer_email.toLowerCase() === user.email) return true
+    return false
+  })
+}
+
+export function getBookingsForCurrentCustomer(): PersistentBooking[] {
+  const user = getCurrentSessionUser()
+  if (!user.id && !user.email) return []
+  return getStoredBookings().filter((b) => {
+    if (user.id && b.customer_id && b.customer_id === user.id) return true
+    if (user.email && b.customer_email && b.customer_email.toLowerCase() === user.email) return true
+    return false
+  })
+}
+
+export function isCurrentPhotographerVerified(): boolean {
+  const user = getCurrentSessionUser()
+  if (user.is_verified || user.kyc_status === 'VERIFIED') return true
+  if (!user.id && !user.email) return false
+  const providers = getApprovedProviders()
+  return providers.some(
+    (p) =>
+      p.is_verified === true &&
+      ((user.id && p.id === user.id) || (user.email && p.id === user.email))
+  )
 }
 
 export function saveStoredBookings(bookings: PersistentBooking[]): void {
@@ -206,8 +347,10 @@ export function toggleFavoritePhotographer(photographerId: string): boolean {
 export function createPersistentBooking(data: {
   photographer_id: string
   photographer_name: string
+  photographer_email?: string
   photographer_avatar?: string
   photographer_slug?: string
+  customer_id?: string
   customer_name?: string
   customer_email?: string
   customer_phone?: string
@@ -232,22 +375,61 @@ export function createPersistentBooking(data: {
   is_top_rated?: boolean
   voucher_code?: string
   discount_amount?: number
+  booking_number?: string
+  status?: PersistentBooking['status']
+  deposit_claimed_at?: number
+  deposited_at?: number
 }): PersistentBooking {
   const all = getStoredBookings()
   const randomSuffix = Math.floor(100000 + Math.random() * 900000).toString()
-  const bookingNumber = `BK-${randomSuffix}`
+  const bookingNumber = data.booking_number || `BK-${randomSuffix}`
+  const paymentMethod = data.payment_method || 'qr'
+  const initialStatus: PersistentBooking['status'] =
+    data.status || (paymentMethod === 'qr' ? 'PENDING_CONFIRMATION' : 'CONFIRMED')
+
+  const statusMeta = (() => {
+    if (initialStatus === 'PENDING_CONFIRMATION') {
+      return {
+        label: 'Chờ Admin xác nhận cọc',
+        color: 'bg-amber-50 text-amber-800 border-amber-200',
+      }
+    }
+    if (initialStatus === 'PENDING_DEPOSIT' || initialStatus === 'PENDING_PAYMENT') {
+      return {
+        label: 'Chờ chuyển khoản cọc',
+        color: 'bg-slate-100 text-slate-700 border-slate-200',
+      }
+    }
+    if (initialStatus === 'ESCROW_LOCKED') {
+      return {
+        label: 'Đã khóa cọc (Escrow)',
+        color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      }
+    }
+    return {
+      label: 'Đã xác nhận • Sắp diễn ra',
+      color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    }
+  })()
+
+  const currentUser = getCurrentSessionUser()
+  const resolvedCustomerId = data.customer_id || currentUser.id || undefined
+  const resolvedCustomerEmail = data.customer_email || currentUser.email || undefined
+  const resolvedCustomerName = data.customer_name || currentUser.full_name || 'Khách hàng'
 
   const newBooking: PersistentBooking = {
     id: bookingNumber,
     booking_number: bookingNumber,
     photographer_id: data.photographer_id,
     photographer_name: data.photographer_name,
+    photographer_email: data.photographer_email,
     photographer_avatar:
       data.photographer_avatar ||
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200',
     photographer_slug: data.photographer_slug || 'photographer',
-    customer_name: data.customer_name || 'Khách hàng',
-    customer_email: data.customer_email,
+    customer_id: resolvedCustomerId,
+    customer_name: resolvedCustomerName,
+    customer_email: resolvedCustomerEmail,
     customer_phone: data.customer_phone,
     package_slug: data.package_slug,
     package_name: data.package_name,
@@ -265,10 +447,13 @@ export function createPersistentBooking(data: {
     total_amount: data.total_amount,
     deposit_amount: data.deposit_amount,
     remaining_amount: Math.max(0, data.total_amount - data.deposit_amount),
-    payment_method: data.payment_method || 'sandbox',
-    status: 'CONFIRMED',
-    status_label: 'Đã xác nhận • Sắp diễn ra',
-    status_color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    payment_method: paymentMethod,
+    status: initialStatus,
+    status_label: statusMeta.label,
+    status_color: statusMeta.color,
+    deposit_claimed_at:
+      data.deposit_claimed_at ?? (initialStatus === 'PENDING_CONFIRMATION' ? Date.now() : undefined),
+    deposited_at: data.deposited_at,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
     selected_addons: data.selected_addons || [],
@@ -316,6 +501,19 @@ export function updateBookingStatus(
   let statusColor = 'bg-slate-100 text-slate-700 border-slate-200'
 
   switch (newStatus) {
+    case 'PENDING_DEPOSIT':
+    case 'PENDING_PAYMENT':
+      statusLabel = 'Chờ chuyển khoản cọc'
+      statusColor = 'bg-slate-100 text-slate-700 border-slate-200'
+      break
+    case 'PENDING_CONFIRMATION':
+      statusLabel = 'Chờ Admin xác nhận cọc'
+      statusColor = 'bg-amber-50 text-amber-800 border-amber-200'
+      break
+    case 'ESCROW_LOCKED':
+      statusLabel = 'Đã khóa cọc (Escrow)'
+      statusColor = 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      break
     case 'CONFIRMED':
       statusLabel = 'Đã xác nhận • Sắp diễn ra'
       statusColor = 'bg-emerald-50 text-emerald-700 border-emerald-200'
@@ -332,16 +530,19 @@ export function updateBookingStatus(
       statusLabel = 'Đang chỉnh màu & lọc ảnh'
       statusColor = 'bg-indigo-50 text-indigo-700 border-indigo-200'
       break
+    case 'DELIVERED':
     case 'PHOTOS_DELIVERED':
       statusLabel = 'Đã giao ảnh • Đang duyệt 48h'
       statusColor = 'bg-violet-50 text-violet-700 border-violet-200'
       break
+    case 'APPROVED':
     case 'ACCEPTED':
       statusLabel = 'Khách đã duyệt & Nhận ảnh'
       statusColor = 'bg-teal-50 text-teal-700 border-teal-200'
       break
+    case 'SETTLED':
     case 'COMPLETED':
-      statusLabel = 'Đã hoàn tất buổi chụp'
+      statusLabel = 'Đã giải ngân (SETTLED)'
       statusColor = 'bg-emerald-100 text-emerald-800 border-emerald-300'
       break
     case 'DISPUTED':
@@ -946,9 +1147,10 @@ export function getRegisteredUsersList(): Array<{
  */
 export function updateStoredBookingStatus(
   id: string,
-  newStatus: PersistentBooking['status']
+  newStatus: PersistentBooking['status'],
+  extra?: Partial<PersistentBooking>
 ): PersistentBooking | null {
-  return updateBookingStatus(id, newStatus)
+  return updateBookingStatus(id, newStatus, extra)
 }
 
 /**

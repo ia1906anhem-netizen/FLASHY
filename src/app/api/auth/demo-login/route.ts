@@ -2,6 +2,14 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 export async function POST(request: NextRequest) {
   try {
+    const currentRole = request.cookies.get('flashy_role')?.value
+    if (currentRole !== 'ADMIN') {
+      return NextResponse.json(
+        { success: false, error: 'Chế độ đăng nhập nhanh đã bị vô hiệu hóa. Vui lòng đăng nhập tại /login.' },
+        { status: 403 }
+      )
+    }
+
     const body = await request.json()
     const role = (body.role || 'CUSTOMER').toUpperCase()
     const email = body.email || (

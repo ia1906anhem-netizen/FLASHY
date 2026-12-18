@@ -3,8 +3,16 @@
 import { useState, Suspense } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Camera, Lock, Mail, User, Phone, ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react'
+import { Camera, Lock, Mail, User, Phone, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import {
+  clearClientSession,
+  persistClientSession,
+  registerLocalUser,
+  validateEmailFormat,
+  validatePhoneFormat,
+  type UserRole,
+} from '@/lib/auth/local-auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
@@ -12,94 +20,117 @@ import { Card, CardContent } from '@/components/ui/card'
 function RegisterFormContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const initialRole = searchParams?.get('role') === 'photographer' ? 'PHOTOGRAPHER' : 'CUSTOMER'
+  const initialRole: UserRole = searchParams?.get('role') === 'photographer' ? 'PHOTOGRAPHER' : 'CUSTOMER'
 
-  const [role, setRole] = useState<'CUSTOMER' | 'PHOTOGRAPHER'>(initialRole)
+  const [role, setRole] = useState<UserRole>(initialRole)
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [agreeTerms, setAgreeTerms] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+  const [emailError, setEmailError] = useState('')
+  const [phoneError, setPhoneError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!agreeTerms) return
+    setErrorMsg('')
+    setEmailError('')
+    setPhoneError('')
+
+    if (!fullName.trim()) {
+      setErrorMsg('Vui lòng nhập họ và tên')
+      return
+    }
+
+    const emailErr = validateEmailFormat(email)
+    const phoneErr = validatePhoneFormat(phone)
+    if (emailErr || phoneErr) {
+      if (emailErr) setEmailError(emailErr)
+      if (phoneErr) setPhoneError(phoneErr)
+      setErrorMsg(emailErr || phoneErr || 'Vui lòng kiểm tra lại thông tin đăng ký')
+      return
+    }
+
+    if (password.length < 8) {
+      setErrorMsg('Mật khẩu phải có ít nhất 8 ký tự')
+      return
+    }
+
+    if (!agreeTerms) {
+      setErrorMsg('Vui lòng đồng ý với Điều khoản dịch vụ và Chính sách bảo mật')
+      return
+    }
+
     setLoading(true)
 
     try {
-      const supabase = createClient()
-      const { data, error } = await supabase.auth.signUp({
+      const safeRole: UserRole = role === 'PHOTOGRAPHER' ? 'PHOTOGRAPHER' : 'CUSTOMER'
+      const localResult = await registerLocalUser({
+        fullName,
         email,
+        phone,
         password,
-        options: {
-          data: {
-            full_name: fullName,
-            phone,
-            role,
-          }
-        }
+        role: safeRole,
       })
 
-      // IMPORTANT: Clear any previous session first to prevent data bleed-through
-      document.cookie = 'flashy_role=; path=/; max-age=0'
-      document.cookie = 'flashy_email=; path=/; max-age=0'
-      document.cookie = 'flashy_name=; path=/; max-age=0'
-      try { localStorage.removeItem('flashy_current_user') } catch {}
-
-      // Set new user session cookies
-      const normalizedEmail = email.trim().toLowerCase()
-      document.cookie = `flashy_role=${role}; path=/; max-age=604800; SameSite=Lax`
-      document.cookie = `flashy_email=${encodeURIComponent(normalizedEmail)}; path=/; max-age=604800; SameSite=Lax`
-      document.cookie = `flashy_name=${encodeURIComponent(fullName.trim())}; path=/; max-age=604800; SameSite=Lax`
-
-      try {
-        const userProfile = {
-          id: `u-${Date.now()}`,
-          email: normalizedEmail,
-          full_name: fullName.trim(),
-          phone,
-          role,
-          created_at: new Date().toISOString(),
-          coins: 50,
-        }
-        localStorage.setItem('flashy_current_user', JSON.stringify(userProfile))
-        // Save to the registered users store (keyed by normalized email)
-        const existingUsers = JSON.parse(localStorage.getItem('flashy_registered_users') || '{}')
-        existingUsers[normalizedEmail] = userProfile
-        localStorage.setItem('flashy_registered_users', JSON.stringify(existingUsers))
-        // Initialize empty bookings for this user
-        if (!localStorage.getItem(`flashy_bookings_${normalizedEmail}`)) {
-          localStorage.setItem(`flashy_bookings_${normalizedEmail}`, JSON.stringify([]))
-        }
-      } catch {}
-
-      await fetch('/api/auth/demo-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role, email: normalizedEmail, name: fullName.trim(), fullName: fullName.trim() }),
-      }).catch(() => {})
-
-      if (error) {
-        // Fallback demo redirect
-        setSuccessMsg('Đăng ký tài khoản thành công! Đang chuyển hướng...')
-        setTimeout(() => {
-          if (role === 'PHOTOGRAPHER') {
-            window.location.href = '/photographer/onboarding'
-          } else {
-            window.location.href = '/customer/dashboard'
-          }
-        }, 1200)
+      if (!localResult.ok) {
+        setErrorMsg(localResult.error)
+        setLoading(false)
         return
       }
 
-      setSuccessMsg('Đăng ký thành công! Đang chuyển hướng đến bảng điều khiển...')
+      const registeredUser = localResult.user
+      const supabase = createClient()
+      await supabase.auth.signUp({
+        email: registeredUser.email,
+        password,
+        options: {
+          data: {
+            full_name: registeredUser.full_name,
+            phone: registeredUser.phone,
+            role: safeRole,
+          },
+        },
+      }).catch(() => {})
+
+      clearClientSession()
+
+      const sessionRes = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'session',
+          role: safeRole,
+          email: registeredUser.email,
+          fullName: registeredUser.full_name,
+          isNewUser: true,
+        }),
+      })
+
+      if (!sessionRes.ok) {
+        const errData = await sessionRes.json().catch(() => null)
+        setErrorMsg(errData?.error || 'Không thể khởi tạo phiên đăng ký. Vui lòng thử lại.')
+        setLoading(false)
+        return
+      }
+
+      persistClientSession({
+        id: registeredUser.id,
+        email: registeredUser.email,
+        full_name: registeredUser.full_name,
+        phone: registeredUser.phone,
+        role: safeRole,
+      })
+
+      setSuccessMsg('Đăng ký tài khoản thành công! Đang chuyển hướng...')
       setTimeout(() => {
-        window.location.href = role === 'PHOTOGRAPHER' ? '/photographer/onboarding' : '/customer/dashboard'
-      }, 1200)
+        window.location.href = safeRole === 'PHOTOGRAPHER' ? '/photographer/onboarding' : '/customer/dashboard'
+      }, 1000)
     } catch (err: any) {
-      console.error(err)
+      setErrorMsg(err?.message || 'Đã có lỗi xảy ra khi đăng ký tài khoản')
     } finally {
       setLoading(false)
     }
@@ -112,7 +143,7 @@ function RegisterFormContent() {
         {/* Header */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 mb-3">
-            <div className="w-10 h-10 rounded-2xl bg-brand flex items-center justify-center shadow-lg shadow-violet-500/25">
+            <div className="w-10 h-10 rounded-2xl bg-brand flex items-center justify-center shadow-sm">
               <Camera className="w-6 h-6 text-white" />
             </div>
             <span className="text-2xl font-black text-slate-900 tracking-tight">FLASHY</span>
@@ -134,7 +165,13 @@ function RegisterFormContent() {
                 <p className="text-xs text-slate-500 max-w-sm mx-auto mb-4">{successMsg}</p>
               </div>
             ) : (
-              <form onSubmit={handleRegister} className="space-y-4">
+              <form onSubmit={handleRegister} noValidate className="space-y-4">
+                {errorMsg && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
                 
                 {/* Role Switcher */}
                 <div className="mb-4">
@@ -169,7 +206,9 @@ function RegisterFormContent() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Họ và tên</label>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Họ và tên <span className="text-rose-600">*</span>
+                  </label>
                   <div className="relative">
                     <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <Input
@@ -184,7 +223,9 @@ function RegisterFormContent() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">Email</label>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                      Email <span className="text-rose-600">*</span>
+                    </label>
                     <div className="relative">
                       <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                       <Input
@@ -192,29 +233,46 @@ function RegisterFormContent() {
                         type="email"
                         placeholder="email@example.com"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="pl-10 h-11 rounded-xl"
+                        onChange={(e) => {
+                          setEmail(e.target.value)
+                          if (emailError) setEmailError('')
+                        }}
+                        className={`pl-10 h-11 rounded-xl ${emailError ? 'border-rose-400 focus-visible:ring-rose-500' : ''}`}
                       />
                     </div>
+                    {emailError && (
+                      <p className="text-[11px] text-rose-600 font-medium mt-1">{emailError}</p>
+                    )}
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-slate-700 block mb-1">Số điện thoại</label>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">
+                      Số điện thoại <span className="text-rose-600">*</span>
+                    </label>
                     <div className="relative">
                       <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                       <Input
                         required
+                        type="tel"
                         placeholder="0912 345 678"
                         value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        className="pl-10 h-11 rounded-xl"
+                        onChange={(e) => {
+                          setPhone(e.target.value)
+                          if (phoneError) setPhoneError('')
+                        }}
+                        className={`pl-10 h-11 rounded-xl ${phoneError ? 'border-rose-400 focus-visible:ring-rose-500' : ''}`}
                       />
                     </div>
+                    {phoneError && (
+                      <p className="text-[11px] text-rose-600 font-medium mt-1">{phoneError}</p>
+                    )}
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Mật khẩu</label>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">
+                    Mật khẩu <span className="text-rose-600">*</span>
+                  </label>
                   <div className="relative">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <Input

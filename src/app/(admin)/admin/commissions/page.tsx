@@ -86,87 +86,95 @@ export default function AdminCommissionsPage() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-          Cấu Hình Hoa Hồng Sàn (Commission Engine – CP3)
+          Cấu Hình Hoa Hồng Sàn (Commission Engine)
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-xs text-slate-600 mt-0.5">
           Chính sách Take Rate 15% cố định • Thợ nhận 85% giá gói + 100% phụ phí Add-ons / Di chuyển
         </p>
       </div>
 
       {saved && (
         <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-          <span>Đã lưu thành công cấu hình hoa hồng CP3! Sổ cái đã ghi nhận snapshot quy tắc mới.</span>
+          <CheckCircle2 className="w-4 h-4 text-emerald-700 flex-shrink-0" />
+          <span>Đã lưu thành công cấu hình hoa hồng! Sổ cái đã ghi nhận snapshot quy tắc mới.</span>
         </div>
       )}
 
-      {/* CP3 Policy Banner */}
-      <Card className="rounded-3xl border-violet-200 bg-gradient-to-br from-violet-50 to-pink-50 p-6 md:p-8 shadow-sm">
-        <div className="flex items-center gap-2 mb-4">
-          <ShieldCheck className="w-5 h-5 text-violet-600" />
-          <h3 className="font-bold text-slate-900 text-base">Chính Sách Take Rate CP3 — Cố Định 15%</h3>
-          <Badge className="bg-violet-100 text-violet-700 rounded-full text-[10px] font-bold ml-auto">Đang áp dụng</Badge>
+      {/* Policy Banner */}
+      <Card className="rounded-3xl border-slate-200 bg-white p-6 md:p-8 shadow-sm">
+        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+          <ShieldCheck className="w-5 h-5 text-slate-700" />
+          <h2 className="font-bold text-slate-900 text-base">Chính Sách Take Rate — Cố Định 15%</h2>
+          <Badge className="bg-slate-100 text-slate-800 rounded-full text-xs font-bold ml-auto">Đang áp dụng</Badge>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-          <div className="p-4 rounded-2xl bg-white border border-violet-100 shadow-sm">
-            <span className="font-black text-violet-700 text-xl block mb-0.5">15%</span>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 text-xs">
+          <div className="pt-3 sm:pt-0 sm:pr-4">
+            <span className="font-black text-slate-900 text-xl block mb-0.5">15%</span>
             <strong className="text-slate-800 text-sm block">Phí Sàn FLASHY</strong>
-            <p className="text-[11px] text-slate-500 mt-1">Trích cố định 15% từ giá gói gốc. Áp dụng đồng nhất cho tất cả 4 gói CP3.</p>
+            <p className="text-xs text-slate-600 mt-1 text-pretty">
+              Trích cố định 15% từ giá gói gốc. Áp dụng đồng nhất cho tất cả 4 gói{'\u00A0'}tiêu{'\u00A0'}chuẩn.
+            </p>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-emerald-100 shadow-sm">
-            <span className="font-black text-emerald-600 text-xl block mb-0.5">85%</span>
+          <div className="pt-3 sm:pt-0 sm:px-4">
+            <span className="font-black text-emerald-700 text-xl block mb-0.5">85%</span>
             <strong className="text-slate-800 text-sm block">Thù Lao Thợ Thực Nhận</strong>
-            <p className="text-[11px] text-slate-500 mt-1">Nhiếp ảnh gia nhận 85% từ giá gói gốc sau khi trừ phí sàn.</p>
+            <p className="text-xs text-slate-600 mt-1">
+              Nhiếp ảnh gia nhận 85% từ giá gói gốc sau khi trừ phí sàn.
+            </p>
           </div>
-          <div className="p-4 rounded-2xl bg-white border border-emerald-100 shadow-sm">
-            <span className="font-black text-emerald-600 text-xl block mb-0.5">100%</span>
+          <div className="pt-3 sm:pt-0 sm:pl-4">
+            <span className="font-black text-emerald-700 text-xl block mb-0.5">100%</span>
             <strong className="text-slate-800 text-sm block">Phụ Phí Add-ons</strong>
-            <p className="text-[11px] text-slate-500 mt-1">Thợ nhận 100% phụ phí Add-ons / Di chuyển. FLASHY không trích hoa hồng phụ phí.</p>
+            <p className="text-xs text-slate-600 mt-1">
+              Thợ nhận 100% phụ phí Add-ons / Di chuyển. FLASHY không trích hoa hồng phụ phí.
+            </p>
           </div>
         </div>
       </Card>
 
-      {/* CP3 Package Revenue Breakdown */}
+      {/* Package Revenue Breakdown */}
       <Card className="rounded-3xl border-slate-200 bg-white p-6 md:p-8 shadow-sm">
         <div className="flex items-center gap-2 mb-5">
-          <TrendingUp className="w-5 h-5 text-violet-600" />
-          <h3 className="font-bold text-slate-900 text-base">Phân Tích Doanh Thu Theo 4 Gói CP3</h3>
+          <TrendingUp className="w-5 h-5 text-slate-700" />
+          <h2 className="font-bold text-slate-900 text-base">Phân Tích Doanh Thu Theo 4 Gói Tiêu Chuẩn</h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {CP3_PACKAGES.map((pkg) => (
-            <div
-              key={pkg.slug}
-              className={`p-4 rounded-2xl border ${pkg.border} ${pkg.bg} relative`}
-            >
-              {pkg.isPopular && (
-                <Badge className="absolute -top-2 right-3 bg-orange-500 text-white rounded-full text-[9px] font-bold px-2 py-0.5">
-                  Phổ biến
-                </Badge>
-              )}
-              <div className="text-2xl mb-1">{pkg.icon}</div>
-              <p className={`font-black text-xs ${pkg.color} mb-2`}>{pkg.name}</p>
-              <div className="space-y-1.5 text-[11px]">
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Giá niêm yết:</span>
-                  <span className="font-bold text-slate-800">{formatVND(pkg.price)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Phí sàn (15%):</span>
-                  <span className="font-bold text-rose-600">{formatVND(pkg.platformFee)}</span>
-                </div>
-                <div className="pt-1 border-t border-slate-200 flex justify-between">
-                  <span className="text-slate-600 font-semibold">Thợ nhận (85%):</span>
-                  <span className="font-black text-emerald-600">{formatVND(pkg.photographerNet)}</span>
-                </div>
-              </div>
-            </div>
-          ))}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-600 uppercase text-xs">
+                <th className="pb-3 font-bold pr-4">Gói Dịch Vụ</th>
+                <th className="pb-3 font-bold pr-4">Giá niêm yết</th>
+                <th className="pb-3 font-bold pr-4">Phí sàn (15%)</th>
+                <th className="pb-3 font-bold text-right">Thợ nhận (85%)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-700">
+              {CP3_PACKAGES.map((pkg) => (
+                <tr key={pkg.slug} className="hover:bg-slate-50/70">
+                  <td className="py-3.5 pr-4">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg" aria-hidden="true">{pkg.icon}</span>
+                      <span className="font-black text-xs text-slate-900">{pkg.name}</span>
+                      {pkg.isPopular && (
+                        <Badge className="bg-orange-700 text-white rounded-full text-xs font-bold px-2.5 py-0.5">
+                          Phổ biến
+                        </Badge>
+                      )}
+                    </div>
+                  </td>
+                  <td className="py-3.5 pr-4 font-bold text-slate-900">{formatVND(pkg.price)}</td>
+                  <td className="py-3.5 pr-4 font-bold text-rose-700">{formatVND(pkg.platformFee)}</td>
+                  <td className="py-3.5 font-black text-emerald-700 text-right relative left-px">{formatVND(pkg.photographerNet)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
-        <div className="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+        <div className="mt-5 pt-4 border-t border-slate-100 text-xs text-slate-600">
           <p className="flex items-start gap-1.5">
-            <Info className="w-3.5 h-3.5 text-slate-400 mt-0.5 flex-shrink-0" />
+            <Info className="w-3.5 h-3.5 text-slate-600 mt-0.5 flex-shrink-0" />
             <span>Ngoài ra, Thợ nhận <strong>100% toàn bộ phụ phí Add-ons</strong> (Makeup &amp; Hair, Di chuyển ngoại thành, Express Delivery, v.v.). FLASHY không trích hoa hồng trên phụ phí.</span>
           </p>
         </div>
@@ -174,27 +182,27 @@ export default function AdminCommissionsPage() {
 
       {/* Bonus / Incentive Programs */}
       <Card className="rounded-3xl border-slate-200 bg-white p-6 md:p-8 shadow-sm">
-        <div className="flex items-center gap-2 mb-4">
-          <Sparkles className="w-4 h-4 text-amber-500" />
-          <h3 className="font-bold text-slate-900 text-base">Chương Trình Khuyến Khích Đặc Biệt</h3>
+        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+          <Sparkles className="w-4 h-4 text-amber-600" />
+          <h2 className="font-bold text-slate-900 text-base -ml-1">Chương Trình Khuyến Khích Đặc Biệt</h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-            <span className="font-black text-emerald-600 text-lg block mb-0.5">0% Phí</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 text-xs">
+          <div className="pt-3 sm:pt-0 sm:pr-4">
+            <span className="font-black text-emerald-700 text-lg block mb-0.5">0% Phí</span>
             <strong className="text-slate-800 text-sm block">Thưởng Star of the Quarter</strong>
-            <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-              Nhiếp ảnh gia đạt danh hiệu "Star of the Quarter" được miễn toàn bộ phí sàn trong tháng thưởng. Áp dụng tự động theo hệ thống xếp hạng.
+            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+              Nhiếp ảnh gia đạt danh hiệu &quot;Star of the Quarter&quot; được miễn toàn bộ phí sàn trong tháng thưởng. Áp dụng tự động theo hệ thống xếp hạng.
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+          <div className="pt-3 sm:pt-0 sm:pl-4">
             <div className="flex items-center gap-1.5 mb-0.5">
-              <Camera className="w-4 h-4 text-blue-600" />
-              <span className="font-black text-blue-600 text-lg">Escrow 48h</span>
+              <Camera className="w-4 h-4 text-blue-700" />
+              <span className="font-black text-blue-700 text-lg">Escrow 48h</span>
             </div>
             <strong className="text-slate-800 text-sm block">Bảo Vệ Thanh Toán</strong>
-            <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
               Tiền được giữ an toàn 48h sau bàn giao. Tự động giải ngân cho thợ nếu không có khiếu nại. Bảo vệ quyền lợi cả 2 bên.
             </p>
           </div>
@@ -206,7 +214,7 @@ export default function AdminCommissionsPage() {
         <div className="flex justify-end">
           <Button type="submit" className="bg-brand hover:opacity-90 rounded-xl font-bold text-xs h-11 px-8 text-white shadow-md">
             <Save className="w-4 h-4 mr-1.5" />
-            Lưu cấu hình hoa hồng CP3
+            Lưu cấu hình hoa hồng
           </Button>
         </div>
       </form>

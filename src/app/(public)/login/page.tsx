@@ -2,280 +2,177 @@
 
 import { useState, Suspense } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import {
   Camera,
   Lock,
   Mail,
   ArrowRight,
-  ShieldCheck,
   AlertCircle,
-  Sparkles,
-  User,
-  CheckCircle2
+  CheckCircle2,
 } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
+import {
+  clearClientSession,
+  persistClientSession,
+  verifyLocalUserCredentials,
+} from '@/lib/auth/local-auth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+
+function resolveTargetRedirect(
+  role: 'CUSTOMER' | 'PHOTOGRAPHER' | 'ADMIN',
+  redirectParam: string | null,
+  fallbackRedirect: string
+): string {
+  if (!redirectParam) return fallbackRedirect
+
+  if (role === 'CUSTOMER' && (redirectParam.startsWith('/photographer/') || redirectParam === '/photographer' || redirectParam.startsWith('/admin'))) {
+    return '/customer/dashboard'
+  }
+  if (role === 'PHOTOGRAPHER' && redirectParam.startsWith('/admin')) {
+    return '/photographer/dashboard'
+  }
+  return redirectParam
+}
 
 function LoginFormContent() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const redirectParam = searchParams.get('redirect')
 
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
   const [loading, setLoading] = useState(false)
 
-  // Demo Login helper
-  const performDemoLogin = async (role: 'CUSTOMER' | 'PHOTOGRAPHER' | 'ADMIN', userEmail?: string) => {
-    setLoading(true)
-    setErrorMsg('')
-    try {
-      const effectiveEmail = userEmail || email
-      const normalizedEmail = effectiveEmail.trim().toLowerCase()
-      let finalUserName = ''
-
-      try {
-        const existingUsers = JSON.parse(localStorage.getItem('flashy_registered_users') || '{}')
-        if (existingUsers[normalizedEmail]?.full_name) {
-          finalUserName = existingUsers[normalizedEmail].full_name
-        }
-      } catch {}
-
-      if (!finalUserName) {
-        finalUserName =
-          role === 'ADMIN'
-            ? 'Ban Quản Trị Flashy'
-            : role === 'PHOTOGRAPHER'
-            ? (normalizedEmail.includes('photo') ? 'Minh Trí (TriStreet)' : normalizedEmail.split('@')[0])
-            : (normalizedEmail.includes('cust') ? 'Nguyễn Thu Trang' : normalizedEmail.split('@')[0])
-      }
-
-      // IMPORTANT: Clear any previous session before setting new one
-      document.cookie = 'flashy_role=; path=/; max-age=0'
-      document.cookie = 'flashy_email=; path=/; max-age=0'
-      document.cookie = 'flashy_name=; path=/; max-age=0'
-      try { localStorage.removeItem('flashy_current_user') } catch {}
-
-      // Set new session cookies
-      document.cookie = `flashy_role=${role}; path=/; max-age=604800; SameSite=Lax`
-      document.cookie = `flashy_email=${encodeURIComponent(normalizedEmail)}; path=/; max-age=604800; SameSite=Lax`
-      document.cookie = `flashy_name=${encodeURIComponent(finalUserName)}; path=/; max-age=604800; SameSite=Lax`
-
-      try {
-        localStorage.setItem('flashy_current_user', JSON.stringify({
-          email: normalizedEmail,
-          full_name: finalUserName,
-          role
-        }))
-      } catch {}
-
-      // Call API to also set HTTP-only cookie on response
-      const res = await fetch('/api/auth/demo-login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role, email: normalizedEmail, name: finalUserName, fullName: finalUserName }),
-      })
-      const data = await res.json()
-
-      let target = redirectParam || data?.redirectTo
-      if (target) {
-        if (role === 'CUSTOMER' && (target.startsWith('/photographer/') || target === '/photographer' || target.startsWith('/admin'))) {
-          target = '/customer/dashboard'
-        } else if (role === 'PHOTOGRAPHER' && target.startsWith('/admin')) {
-          target = '/photographer/dashboard'
-        }
-      } else {
-        target =
-          role === 'ADMIN'
-            ? '/admin'
-            : role === 'PHOTOGRAPHER'
-            ? '/photographer/dashboard'
-            : '/customer/dashboard'
-      }
-
-      setSuccessMsg(`Đăng nhập thành công với vai trò ${role}! Đang chuyển hướng...`)
-      setTimeout(() => {
-        window.location.href = target
-      }, 500)
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Lỗi đăng nhập')
-      setLoading(false)
-    }
-  }
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setErrorMsg('')
+    setSuccessMsg('')
+
+    const trimmedIdentifier = identifier.trim()
+    if (!trimmedIdentifier || !password) {
+      setErrorMsg('Vui lòng nhập đầy đủ email hoặc số điện thoại và mật khẩu')
+      return
+    }
+
     setLoading(true)
 
     try {
-      const supabase = createClient()
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      clearClientSession()
+
+      // 1. Authenticate on backend (supports hidden seeded Admin and Supabase accounts)
+      const serverRes = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: trimmedIdentifier,
+          password,
+        }),
       })
 
-      if (error) {
-        // Fallback demo simulation if Supabase is not connected
-        let role: 'ADMIN' | 'PHOTOGRAPHER' | 'CUSTOMER' = 'CUSTOMER'
-        if (email.toLowerCase().includes('admin')) {
-          role = 'ADMIN'
-        } else if (email.toLowerCase().includes('photo') || email.toLowerCase().includes('tri')) {
-          role = 'PHOTOGRAPHER'
-        }
-        await performDemoLogin(role, email)
+      const serverData = await serverRes.json().catch(() => null)
+
+      if (serverRes.ok && serverData?.success) {
+        const role = serverData.role as 'CUSTOMER' | 'PHOTOGRAPHER' | 'ADMIN'
+        persistClientSession({
+          id: serverData.email,
+          email: serverData.email,
+          full_name: serverData.name || serverData.email,
+          role,
+        })
+
+        const target = resolveTargetRedirect(role, redirectParam, serverData.redirectTo || '/customer/dashboard')
+        setSuccessMsg('Đăng nhập thành công! Đang chuyển hướng...')
+        setTimeout(() => {
+          window.location.href = target
+        }, 400)
         return
       }
 
-      // Check role from profile if live Supabase succeeds
-      if (data.user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', data.user.id)
-          .single()
+      // 2. If backend allows local registered-user fallback, verify email/phone + password hash
+      if (serverData?.allowLocalFallback) {
+        const localCheck = await verifyLocalUserCredentials(trimmedIdentifier, password)
 
-        const role = profile?.role || 'CUSTOMER'
-        await performDemoLogin(role, data.user.email)
-      }
-    } catch (err: any) {
-      // Fallback in case of network or config error
-      let role: 'ADMIN' | 'PHOTOGRAPHER' | 'CUSTOMER' = 'CUSTOMER'
-      if (email.toLowerCase().includes('admin')) {
-        role = 'ADMIN'
-      } else if (email.toLowerCase().includes('photo') || email.toLowerCase().includes('tri')) {
-        role = 'PHOTOGRAPHER'
-      }
-      await performDemoLogin(role, email)
-    }
-  }
+        if (localCheck.ok) {
+          const user = localCheck.user
+          const sessionRes = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              mode: 'session',
+              email: user.email,
+              fullName: user.full_name,
+              role: user.role,
+            }),
+          })
 
-  // Quick 1-Click Demo Login
-  const handleQuickDemo = (role: 'CUSTOMER' | 'PHOTOGRAPHER' | 'ADMIN') => {
-    if (role === 'ADMIN') {
-      setEmail('admin@flashy.vn')
-      setPassword('Admin@123456')
-      performDemoLogin('ADMIN', 'admin@flashy.vn')
-    } else if (role === 'PHOTOGRAPHER') {
-      setEmail('photographer@flashy.vn')
-      setPassword('Photo@123456')
-      performDemoLogin('PHOTOGRAPHER', 'photographer@flashy.vn')
-    } else {
-      setEmail('customer@flashy.vn')
-      setPassword('Customer@123456')
-      performDemoLogin('CUSTOMER', 'customer@flashy.vn')
+          const sessionData = await sessionRes.json().catch(() => null)
+
+          if (sessionRes.ok && sessionData?.success) {
+            persistClientSession({
+              id: user.id,
+              email: user.email,
+              full_name: user.full_name,
+              phone: user.phone,
+              role: user.role,
+            })
+
+            const defaultPath = user.role === 'PHOTOGRAPHER' ? '/photographer/dashboard' : '/customer/dashboard'
+            const target = resolveTargetRedirect(user.role, redirectParam, sessionData.redirectTo || defaultPath)
+            setSuccessMsg('Đăng nhập thành công! Đang chuyển hướng...')
+            setTimeout(() => {
+              window.location.href = target
+            }, 400)
+            return
+          }
+        }
+      }
+
+      setErrorMsg(serverData?.error || 'Tài khoản chưa được đăng ký hoặc mật khẩu không đúng')
+      setLoading(false)
+    } catch {
+      setErrorMsg('Không thể kết nối máy chủ xác thực. Vui lòng thử lại.')
+      setLoading(false)
     }
   }
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center py-12 px-4">
       <div className="w-full max-w-md">
-        
         {/* Logo */}
         <div className="text-center mb-6">
           <Link href="/" className="inline-flex items-center gap-2 mb-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-violet-600 to-pink-500 flex items-center justify-center shadow-lg shadow-violet-500/25">
+            <div className="w-10 h-10 rounded-2xl bg-slate-900 flex items-center justify-center shadow-sm">
               <Camera className="w-6 h-6 text-white" />
             </div>
             <span className="text-2xl font-black text-slate-900 tracking-tight">FLASHY</span>
           </Link>
           <h1 className="text-2xl font-black text-slate-900">Đăng Nhập Tài Khoản</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Chọn tài khoản demo bên dưới để vào trực tiếp hoặc nhập thông tin đăng nhập
+          <p className="text-xs text-slate-600 mt-1 text-balance">
+            Nhập email hoặc số điện thoại đã đăng ký để tiếp tục
           </p>
-        </div>
-
-        {/* 1-Click Quick Demo Login Section */}
-        <div className="mb-4 p-4 rounded-2xl bg-white border border-violet-200 shadow-sm space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-violet-900 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-violet-600" />
-              Đăng nhập nhanh 1-Click (Demo Mode)
-            </span>
-            <Badge className="bg-violet-100 text-violet-800 border-violet-200 text-[10px]">
-              Sẵn sàng
-            </Badge>
-          </div>
-          
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => handleQuickDemo('ADMIN')}
-              className="p-2.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-left transition-all group"
-            >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-sm">👑</span>
-                <span className="text-[9px] font-bold text-purple-700 bg-purple-200 px-1 py-0.5 rounded">ADMIN</span>
-              </div>
-              <p className="text-xs font-bold text-purple-900 line-clamp-1">Quản Trị</p>
-              <p className="text-[10px] text-purple-600 font-mono">admin@flashy</p>
-            </button>
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => handleQuickDemo('PHOTOGRAPHER')}
-              className="p-2.5 rounded-xl border border-pink-200 bg-pink-50 hover:bg-pink-100 text-left transition-all group"
-            >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-sm">📷</span>
-                <span className="text-[9px] font-bold text-pink-700 bg-pink-200 px-1 py-0.5 rounded">THỢ ẢNH</span>
-              </div>
-              <p className="text-xs font-bold text-pink-900 line-clamp-1">Nhiếp Ảnh</p>
-              <p className="text-[10px] text-pink-600 font-mono">photo@flashy</p>
-            </button>
-
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => handleQuickDemo('CUSTOMER')}
-              className="p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-left transition-all group"
-            >
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-sm">👤</span>
-                <span className="text-[9px] font-bold text-emerald-700 bg-emerald-200 px-1 py-0.5 rounded">KHÁCH</span>
-              </div>
-              <p className="text-xs font-bold text-emerald-900 line-clamp-1">Khách Hàng</p>
-              <p className="text-[10px] text-emerald-600 font-mono">cust@flashy</p>
-            </button>
-          </div>
         </div>
 
         {/* Standard Login Card */}
         <Card className="rounded-3xl border-slate-200 shadow-xl bg-white p-6 md:p-8">
           <CardContent className="p-0">
-            {errorMsg && (
-              <div className="p-3 mb-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            {successMsg && (
-              <div className="p-3 mb-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                <span>{successMsg}</span>
-              </div>
-            )}
-
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1.5">Email tài khoản</label>
+                <label htmlFor="login-identifier" className="text-xs font-bold text-slate-700 block mb-1.5">
+                  Email hoặc số điện thoại
+                </label>
                 <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                   <Input
-                    type="email"
+                    id="login-identifier"
+                    type="text"
                     required
-                    placeholder="admin@flashy.vn hoặc photo@flashy.vn"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    autoComplete="username"
+                    placeholder="email@example.com hoặc 09xx xxx xxx"
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
                     className="pl-10 h-11 rounded-xl"
                   />
                 </div>
@@ -283,16 +180,20 @@ function LoginFormContent() {
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold text-slate-700">Mật khẩu</label>
-                  <Link href="/forgot-password" className="text-xs text-violet-600 hover:underline font-semibold">
+                  <label htmlFor="login-password" className="text-xs font-bold text-slate-700">
+                    Mật khẩu
+                  </label>
+                  <Link href="/forgot-password" className="text-xs text-rose-700 hover:underline font-semibold">
                     Quên mật khẩu?
                   </Link>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                   <Input
+                    id="login-password"
                     type="password"
                     required
+                    autoComplete="current-password"
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -304,24 +205,40 @@ function LoginFormContent() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="w-full h-11 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-bold text-sm shadow-md"
+                className="w-full h-11 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-sm shadow-md"
               >
                 {loading ? 'Đang xác thực...' : 'Đăng nhập vào hệ thống'}
                 <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </form>
 
+            {errorMsg && (
+              <div
+                role="alert"
+                className="mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2"
+              >
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
+            {successMsg && (
+              <div className="mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                <span>{successMsg}</span>
+              </div>
+            )}
+
             <div className="mt-6 pt-6 border-t border-slate-100 text-center">
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Chưa có tài khoản?{' '}
-                <Link href="/register" className="font-bold text-violet-600 hover:underline">
+                <Link href="/register" className="font-bold text-rose-700 hover:underline">
                   Đăng ký ngay
                 </Link>
               </p>
             </div>
           </CardContent>
         </Card>
-
       </div>
     </div>
   )
@@ -332,7 +249,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-          <div className="w-8 h-8 border-2 border-violet-600 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
         </div>
       }
     >
@@ -340,4 +257,3 @@ export default function LoginPage() {
     </Suspense>
   )
 }
-

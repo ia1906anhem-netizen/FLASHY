@@ -19,7 +19,11 @@ import { formatVND } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { getStoredBookings, PersistentBooking } from '@/lib/data/booking-store'
+import {
+  getBookingsForCurrentPhotographer,
+  getCurrentSessionUser,
+  PersistentBooking,
+} from '@/lib/data/booking-store'
 import { calculateFullBookingCommission } from '@/lib/utils/commission'
 
 export default function PhotographerEarningsPage() {
@@ -28,12 +32,20 @@ export default function PhotographerEarningsPage() {
   const [isLoaded, setIsLoaded] = useState(false)
 
   const loadData = () => {
-    const list = getStoredBookings()
+    const user = getCurrentSessionUser()
+    const list = getBookingsForCurrentPhotographer()
     setBookings(list)
 
     try {
       const history = JSON.parse(localStorage.getItem('flashy_withdrawals') || '[]')
-      const totalW = history.reduce((sum: number, item: any) => sum + (item.amount || 0), 0)
+      const userWithdrawals = Array.isArray(history)
+        ? history.filter(
+            (item: any) =>
+              (user.id && item?.photographer_id === user.id) ||
+              (user.email && item?.photographer_email === user.email)
+          )
+        : []
+      const totalW = userWithdrawals.reduce((sum: number, item: any) => sum + (item.amount || 0), 0)
       setWithdrawnTotal(totalW)
     } catch {
       setWithdrawnTotal(0)
@@ -141,19 +153,19 @@ export default function PhotographerEarningsPage() {
       </div>
 
       {/* Anti-Circumvention Re-booking Incentive Announcement Banner */}
-      <div className="p-4 rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-700 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
+      <div className="p-4 rounded-3xl bg-gradient-to-r from-emerald-800 via-teal-800 to-slate-900 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">
             <Sparkles className="w-5 h-5 text-amber-300" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-black text-sm">Chính Sách Ưu Đãi Đặt Lại Thợ Cũ (Re-booking)</span>
-              <span className="bg-amber-400 text-slate-900 text-[10px] font-black px-2 py-0.5 rounded-full">
+              <span className="font-black text-sm text-white">Chính Sách Ưu Đãi Đặt Lại Thợ Cũ (Re-booking)</span>
+              <span className="bg-amber-400 text-slate-900 text-xs font-black px-2 py-0.5 rounded-full">
                 Chống giao dịch ngoài
               </span>
             </div>
-            <p className="text-xs text-emerald-50 mt-0.5">
+            <p className="text-xs text-white mt-0.5">
               🎉 <strong>Đơn hàng từ khách cũ - Bạn được giảm phí sàn từ 15% xuống 10%!</strong> (Hoặc 8% cho thợ Top Rated). Tiền công chụp thực nhận của bạn tăng lên tương ứng.
             </p>
           </div>
@@ -161,7 +173,7 @@ export default function PhotographerEarningsPage() {
 
         {rebookTxCount > 0 && (
           <div className="bg-white/10 px-3.5 py-2 rounded-2xl border border-white/20 whitespace-nowrap self-start sm:self-auto text-right">
-            <span className="text-[10px] text-emerald-100 block">Đơn khách cũ đặt lại ({rebookTxCount} đơn):</span>
+            <span className="text-xs text-emerald-100 block">Đơn khách cũ đặt lại ({rebookTxCount} đơn):</span>
             <strong className="text-amber-300 text-sm font-black">Tiết kiệm +{formatVND(totalRebookSavings)}</strong>
           </div>
         )}
@@ -170,98 +182,100 @@ export default function PhotographerEarningsPage() {
       {/* Balance Summary Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <Card className="rounded-3xl border-slate-200 bg-white p-5 shadow-sm">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block mb-1">
             Tổng giá trị đơn (GMV)
           </span>
           <div className="text-xl font-black text-slate-900">
             {formatVND(earningsSummary.gross_total)}
           </div>
-          <p className="text-[10px] text-slate-400 mt-1">Toàn bộ doanh thu các đơn</p>
+          <p className="text-xs text-slate-600 mt-1">Toàn bộ doanh thu các đơn</p>
         </Card>
 
-        <Card className="rounded-3xl border-violet-100 bg-violet-50/40 p-5 shadow-sm">
-          <span className="text-[11px] font-bold text-violet-700 uppercase tracking-wider block mb-1">
+        <Card className="rounded-3xl border-slate-200 bg-white p-5 shadow-sm">
+          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block mb-1">
             Tiền công chụp
           </span>
-          <div className="text-xl font-black text-violet-900">
+          <div className="text-xl font-black text-slate-900">
             {formatVND(earningsSummary.service_payout_total)}
           </div>
-          <p className="text-[10px] text-violet-600 font-medium mt-1">Gói + Add-ons (đã trừ phí sàn)</p>
+          <p className="text-xs text-slate-600 font-medium mt-1">Gói + Add-ons (đã trừ phí sàn)</p>
         </Card>
 
         <Card className="rounded-3xl border-emerald-100 bg-emerald-50/40 p-5 shadow-sm">
-          <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider block mb-1">
             Tiền bù di chuyển (100%)
           </span>
           <div className="text-xl font-black text-emerald-900">
             {formatVND(earningsSummary.travel_reimbursement_total)}
           </div>
-          <p className="text-[10px] text-emerald-600 font-medium mt-1">Di chuyển &gt;8km (0% phí sàn)</p>
+          <p className="text-xs text-emerald-800 font-medium mt-1">Di chuyển &gt;8km (0% phí sàn)</p>
         </Card>
 
         <Card className="rounded-3xl border-slate-200 bg-white p-5 shadow-sm">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block mb-1">
             Số dư khả dụng
           </span>
-          <div className="text-xl font-black text-emerald-600">
+          <div className="text-xl font-black text-emerald-700">
             {formatVND(earningsSummary.available_to_withdraw)}
           </div>
-          <p className="text-[10px] text-emerald-600 font-semibold mt-1">Rút về ngân hàng 24/7</p>
+          <p className="text-xs text-emerald-800 font-semibold mt-1">Rút về ngân hàng 24/7</p>
         </Card>
 
         <Card className="rounded-3xl border-slate-200 bg-white p-5 shadow-sm">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block mb-1">
             Đang giữ Escrow
           </span>
-          <div className="text-xl font-black text-amber-600">
+          <div className="text-xl font-black text-amber-800">
             {formatVND(earningsSummary.pending_escrow)}
           </div>
-          <p className="text-[10px] text-slate-400 mt-1">Chờ duyệt trong 48h</p>
+          <p className="text-xs text-slate-600 mt-1">Chờ duyệt trong 48h</p>
         </Card>
       </div>
 
       {/* Commission Rules Engine Explanation Box (Marketplace Standard) */}
-      <Card className="rounded-3xl border-violet-200 bg-gradient-to-br from-violet-50/80 to-pink-50/50 p-6 shadow-sm">
-        <div className="flex items-center gap-2 mb-3">
-          <Percent className="w-5 h-5 text-violet-600" />
-          <h3 className="font-bold text-slate-900 text-sm">Chính Sách Hoa Hồng & Phân Bổ Thu Nhập Chuẩn Marketplace FLASHY</h3>
-          <Badge className="bg-violet-100 text-violet-700 rounded-full text-[10px] font-bold ml-auto">Minh bạch 100%</Badge>
+      <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+          <Percent className="w-5 h-5 text-slate-700" />
+          <h2 className="font-bold text-slate-900 text-sm">Chính Sách Hoa Hồng & Phân Bổ Thu Nhập Chuẩn Marketplace FLASHY</h2>
+          <Badge className="bg-slate-100 text-slate-800 rounded-full text-xs font-bold ml-auto">Minh bạch 100%</Badge>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
-          <div className="p-3.5 rounded-2xl bg-white border border-violet-100 shadow-2xs">
-            <span className="font-black text-violet-700 text-sm block mb-0.5">Nhóm 1: Doanh Thu Dịch Vụ</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 divide-y sm:divide-y-0 lg:divide-x divide-slate-100 text-xs">
+          <div className="pt-3 sm:pt-0 lg:pr-3">
+            <span className="font-black text-slate-900 text-sm block mb-0.5">Nhóm 1: Doanh Thu Dịch Vụ</span>
             <strong className="text-slate-800">Gói Chụp + Dịch Vụ Thêm</strong>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-1">
               Phí sàn trích 15% trên đơn mới. Thợ nhận 85% tiền công chụp.
             </p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white border border-teal-200 shadow-2xs bg-teal-50/30">
-            <span className="font-black text-teal-700 text-sm block mb-0.5">Ưu Đãi Đặt Lại</span>
+          <div className="pt-3 sm:pt-0 lg:px-3">
+            <span className="font-black text-teal-800 text-sm block mb-0.5">Ưu Đãi Đặt Lại</span>
             <strong className="text-slate-800">Giảm Phí Sàn Còn 10% (8%)</strong>
-            <p className="text-[11px] text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 mt-1">
               Khách cũ bấm &quot;Đặt lại thợ này&quot;: Sàn giảm phí từ 15% xuống 10% (8% thợ Top Rated).
             </p>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white border border-emerald-100 shadow-2xs">
-            <span className="font-black text-emerald-600 text-sm block mb-0.5">Nhóm 2: Phụ Phí Hoàn Trả</span>
+          <div className="pt-3 sm:pt-0 lg:px-3">
+            <span className="font-black text-emerald-800 text-sm block mb-0.5">Nhóm 2: Phụ Phí Hoàn Trả</span>
             <strong className="text-slate-800">Di Chuyển &gt;8km (100%)</strong>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-1">
               Chuyển trọn 100% phụ thu di chuyển (15.000đ/km) và thuê studio cho thợ. Sàn thu 0%.
             </p>
           </div>
-          <div className="p-3.5 rounded-2xl bg-white border border-indigo-100 shadow-2xs">
-            <span className="font-black text-indigo-600 text-sm block mb-0.5">Công Thức Thu Nhập</span>
+
+          <div className="pt-3 sm:pt-0 lg:px-3">
+            <span className="font-black text-slate-800 text-sm block mb-0.5">Công Thức Thu Nhập</span>
             <strong className="text-slate-800">Thực Nhận = Công + Bù</strong>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-1">
               Thực nhận = [Tiền công chụp đã trừ % sàn] + [100% Tiền bù di chuyển &amp; phụ phí].
             </p>
           </div>
-          <div className="p-3.5 rounded-2xl bg-white border border-amber-100 shadow-2xs">
-            <span className="font-black text-amber-600 text-sm block mb-0.5">Ưu Đãi Đặc Biệt</span>
+
+          <div className="pt-3 sm:pt-0 lg:pl-3">
+            <span className="font-black text-amber-800 text-sm block mb-0.5">Ưu Đãi Đặc Biệt</span>
             <strong className="text-slate-800">Star of the Quarter (0%)</strong>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-1">
               Thợ đạt danh hiệu xuất sắc quý được miễn trọn 100% phí sàn trên Doanh thu dịch vụ.
             </p>
           </div>
@@ -284,7 +298,7 @@ export default function PhotographerEarningsPage() {
           <div className="py-12 text-center text-xs text-slate-400 space-y-2">
             <DollarSign className="w-8 h-8 text-slate-300 mx-auto mb-1" />
             <p className="font-bold text-slate-700 text-sm">Chưa có giao dịch thu nhập nào</p>
-            <p className="text-slate-400 max-w-sm mx-auto leading-relaxed">
+            <p className="text-slate-600 max-w-sm mx-auto leading-relaxed">
               Khi bạn hoàn thành các buổi chụp và bàn giao ảnh cho khách hàng, lịch sử doanh thu và chi tiết hoa hồng sẽ hiển thị minh bạch tại đây.
             </p>
           </div>

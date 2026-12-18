@@ -76,14 +76,14 @@ export default function AdminDisputesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Trung Tâm Trọng Tài & Xử Lý Khiếu Nại (Dispute Resolution)
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight text-balance">
+            Trung Tâm Trọng Tài &amp; Xử Lý Khiếu Nại (Dispute Resolution)
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             Thẩm định bằng chứng và ra phán quyết hoàn tiền hoặc giải ngân theo quy chế sàn
           </p>
         </div>
-        <div className="text-xs font-semibold text-slate-500 bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-sm">
+        <div className="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-sm">
           Khiếu nại đang mở: <span className="font-bold text-rose-600">{openCount}</span> / {disputes.length}
         </div>
       </div>
@@ -94,9 +94,9 @@ export default function AdminDisputesPage() {
             <div className="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h3 className="text-sm font-bold text-slate-800">Không có tranh chấp nào (Clean Slate)</h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
-              Hệ thống hiện tại hoàn toàn không có khiếu nại hay tranh chấp tồn đọng. Khi khách hàng hoặc thợ chụp gửi phản ánh, phiên phân xử sẽ xuất hiện ngay tại đây.
+            <h2 className="text-sm font-bold text-slate-800">Không có tranh chấp nào (Clean Slate)</h2>
+            <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto text-pretty">
+              Hệ thống hiện tại hoàn toàn không có khiếu nại hay tranh chấp tồn đọng. Khi khách hàng hoặc thợ chụp gửi phản ánh, phiên phân xử sẽ xuất hiện ngay tại{'\u00A0'}đây.
             </p>
           </Card>
         ) : (

@@ -15,14 +15,14 @@ import {
 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { getStoredBookings, PersistentBooking } from '@/lib/data/booking-store'
+import { getBookingsForCurrentPhotographer, PersistentBooking } from '@/lib/data/booking-store'
 
 export default function PhotographerAchievementsPage() {
   const [bookings, setBookings] = useState<PersistentBooking[]>([])
   const [isLoaded, setIsLoaded] = useState(false)
 
   const loadData = () => {
-    const list = getStoredBookings()
+    const list = getBookingsForCurrentPhotographer()
     setBookings(list)
     setIsLoaded(true)
   }
@@ -86,7 +86,7 @@ export default function PhotographerAchievementsPage() {
     {
       id: 'legend-century',
       title: 'Huyền Thoại 100 Buổi Chụp',
-      desc: 'Hoàn thành 100 buổi chụp thành công trên FLASHY.',
+      desc: 'Hoàn thành 100 buổi chụp thành công trên\u00A0FLASHY.',
       icon: Trophy,
       earned: completedCount >= 100,
       progressText: `${completedCount} / 100 đơn (${Math.min(100, Math.round((completedCount / 100) * 100))}%)`,
@@ -125,10 +125,10 @@ export default function PhotographerAchievementsPage() {
               </p>
             </div>
 
-            <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 text-center min-w-[200px]">
-              <p className="text-[11px] text-amber-300 font-bold uppercase">Phần thưởng đang kích hoạt</p>
+            <div className="pt-4 md:pt-0 md:pl-6 border-t md:border-t-0 md:border-l border-white/20 text-center min-w-[200px]">
+              <p className="text-xs text-amber-300 font-bold uppercase">Phần thưởng đang kích hoạt</p>
               <p className="text-2xl font-black text-white mt-1">10 Đơn Chụp</p>
-              <p className="text-[11px] text-emerald-400 font-bold mt-0.5">0% Phí Hoa Hồng</p>
+              <p className="text-xs text-emerald-300 font-bold mt-0.5">0% Phí Hoa Hồng</p>
             </div>
           </div>
         </Card>
@@ -140,7 +140,7 @@ export default function PhotographerAchievementsPage() {
                 <Target className="w-3.5 h-3.5 text-violet-400" />
                 Chưa kích hoạt danh hiệu quý
               </span>
-              <h2 className="text-xl md:text-2xl font-black text-white">
+              <h2 className="text-xl md:text-2xl font-black text-white text-balance">
                 Mục Tiêu Danh Hiệu &quot;Star of the Quarter&quot; (Quý 1/2026)
               </h2>
               <p className="text-xs text-slate-300 max-w-xl leading-relaxed">
@@ -149,7 +149,7 @@ export default function PhotographerAchievementsPage() {
               </p>
 
               <div className="pt-2 max-w-md">
-                <div className="flex justify-between text-[11px] text-slate-300 mb-1">
+                <div className="flex justify-between text-xs text-slate-300 mb-1">
                   <span>Tiến trình hoàn thành:</span>
                   <span className="font-bold font-mono text-violet-300">
                     {completedCount}/30 đơn ({starQ1ProgressPct}%)
@@ -164,11 +164,11 @@ export default function PhotographerAchievementsPage() {
               </div>
             </div>
 
-            <div className="bg-white/5 backdrop-blur-md p-4 rounded-2xl border border-white/10 text-center min-w-[200px] flex-shrink-0">
-              <p className="text-[11px] text-slate-400 font-bold uppercase">Phần thưởng sắp tới</p>
+            <div className="pt-4 md:pt-0 md:pl-6 border-t md:border-t-0 md:border-l border-white/15 text-center min-w-[200px] flex-shrink-0">
+              <p className="text-xs text-slate-300 font-bold uppercase">Phần thưởng sắp tới</p>
               <p className="text-xl font-black text-white mt-1">10 Đơn Chụp</p>
-              <p className="text-[11px] text-violet-300 font-bold mt-0.5">0% Phí Hoa Hồng</p>
-              <p className="text-[10px] text-slate-400 mt-2 border-t border-white/10 pt-2">
+              <p className="text-xs text-violet-300 font-bold mt-0.5">0% Phí Hoa Hồng</p>
+              <p className="text-xs text-slate-300 mt-2 border-t border-white/15 pt-2">
                 {completedCount === 0
                   ? 'Cần 30 đơn để mở khóa'
                   : `Cần thêm ${Math.max(0, 30 - completedCount)} đơn để mở khóa`}
@@ -181,22 +181,22 @@ export default function PhotographerAchievementsPage() {
       {/* Real-time Statistics Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-slate-200">
-          <span className="text-[11px] text-slate-400 font-bold uppercase block">Đơn hoàn thành</span>
+          <span className="text-xs text-slate-600 font-bold uppercase block">Đơn hoàn thành</span>
           <span className="text-xl font-black text-slate-900 mt-1 block">{completedCount} đơn</span>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-slate-200">
-          <span className="text-[11px] text-slate-400 font-bold uppercase block">Đánh giá trung bình</span>
+          <span className="text-xs text-slate-600 font-bold uppercase block">Đánh giá trung bình</span>
           <span className="text-xl font-black text-slate-900 mt-1 block">
             {totalReviews > 0 ? `${avgRating.toFixed(2)} ⭐` : 'Chưa có'}
           </span>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-slate-200">
-          <span className="text-[11px] text-slate-400 font-bold uppercase block">Lượt 5 sao</span>
-          <span className="text-xl font-black text-amber-600 mt-1 block">{fiveStarCount} lượt</span>
+          <span className="text-xs text-slate-600 font-bold uppercase block">Lượt 5 sao</span>
+          <span className="text-xl font-black text-amber-700 mt-1 block">{fiveStarCount} lượt</span>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-slate-200">
-          <span className="text-[11px] text-slate-400 font-bold uppercase block">Huy hiệu đạt được</span>
-          <span className="text-xl font-black text-emerald-600 mt-1 block">
+          <span className="text-xs text-slate-600 font-bold uppercase block">Huy hiệu đạt được</span>
+          <span className="text-xl font-black text-emerald-700 mt-1 block">
             {achievements.filter((a) => a.earned).length} / {achievements.length}
           </span>
         </div>
@@ -229,21 +229,21 @@ export default function PhotographerAchievementsPage() {
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-bold text-slate-900 text-sm truncate">{ach.title}</h3>
                     {ach.earned ? (
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex-shrink-0">
+                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full flex-shrink-0">
                         ✓ Đã đạt
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold text-slate-500 bg-slate-200/70 border border-slate-200 px-2 py-0.5 rounded-full flex-shrink-0">
+                      <span className="text-xs font-bold text-slate-700 bg-slate-200/70 border border-slate-200 px-2.5 py-0.5 rounded-full flex-shrink-0">
                         Chưa đạt
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{ach.desc}</p>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed text-pretty">{ach.desc}</p>
 
                   {/* Progress Indicator */}
                   <div className="mt-3">
-                    <div className="flex items-center justify-between text-[11px] mb-1">
-                      <span className="text-slate-500">Tiến trình:</span>
+                    <div className="flex items-center justify-between text-xs mb-1">
+                      <span className="text-slate-600">Tiến trình:</span>
                       <span
                         className={`font-mono font-bold ${
                           ach.earned ? 'text-emerald-700' : 'text-violet-700'
@@ -262,7 +262,7 @@ export default function PhotographerAchievementsPage() {
                     </div>
                   </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-amber-800 font-bold">
+                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center gap-1.5 text-xs text-amber-800 font-bold">
                     <Gift className="w-3.5 h-3.5 text-amber-600" />
                     <span>Phần thưởng: {ach.reward}</span>
                   </div>

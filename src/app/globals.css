@@ -46,9 +46,9 @@
     --radius: 0.75rem;
 
     /* --- Brand Gradient Variables --- */
-    --gradient-start: #7c3aed;
-    --gradient-mid: #ec4899;
-    --gradient-end: #ff5722;
+    --gradient-start: #be123c;
+    --gradient-mid: #db2777;
+    --gradient-end: #c2410c;
   }
 
   .dark {
@@ -316,21 +316,10 @@
   width: 100% !important;
   height: 100% !important;
   z-index: 0 !important;
-  background-color: #e5e7eb !important;
+  background-color: #e5e7eb;
 }
 
 .leaflet-container img {
-  max-width: none !important;
-  max-height: none !important;
-}
-
-.leaflet-tile-pane {
-  z-index: 2 !important;
-}
-
-.leaflet-tile-container img {
-  width: 256px !important;
-  height: 256px !important;
   max-width: none !important;
   max-height: none !important;
 }

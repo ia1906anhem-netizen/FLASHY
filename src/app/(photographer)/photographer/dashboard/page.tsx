@@ -25,26 +25,40 @@ import { formatVND } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { getStoredBookings, PersistentBooking } from '@/lib/data/booking-store'
+import {
+  getBookingsForCurrentPhotographer,
+  getCurrentSessionUser,
+  isCurrentPhotographerVerified,
+  PersistentBooking,
+} from '@/lib/data/booking-store'
 
 export default function PhotographerDashboardPage() {
   const [readyToWork, setReadyToWork] = useState(true)
   const [bookings, setBookings] = useState<PersistentBooking[]>([])
-  const [photographerName, setPhotographerName] = useState('Minh Trí (TriStreet)')
+  const [photographerName, setPhotographerName] = useState('')
+  const [isVerified, setIsVerified] = useState(false)
+  const [withdrawnTotal, setWithdrawnTotal] = useState(0)
 
   const loadData = () => {
-    const list = getStoredBookings()
+    const user = getCurrentSessionUser()
+    const list = getBookingsForCurrentPhotographer()
     setBookings(list)
+    setPhotographerName(user.full_name || (user.email ? user.email.split('@')[0] : 'Nhiếp ảnh gia'))
+    setIsVerified(isCurrentPhotographerVerified())
 
     try {
-      const storedUser = localStorage.getItem('flashy_current_user')
-      if (storedUser) {
-        const parsed = JSON.parse(storedUser)
-        if (parsed?.name || parsed?.full_name) {
-          setPhotographerName(parsed.name || parsed.full_name)
-        }
-      }
-    } catch {}
+      const wHistory = JSON.parse(localStorage.getItem('flashy_withdrawals') || '[]')
+      const userWithdrawals = Array.isArray(wHistory)
+        ? wHistory.filter(
+            (item: any) =>
+              (user.id && item?.photographer_id === user.id) ||
+              (user.email && item?.photographer_email === user.email)
+          )
+        : []
+      setWithdrawnTotal(userWithdrawals.reduce((sum: number, item: any) => sum + (item.amount || 0), 0))
+    } catch {
+      setWithdrawnTotal(0)
+    }
   }
 
   useEffect(() => {
@@ -54,8 +68,8 @@ export default function PhotographerDashboardPage() {
     return () => window.removeEventListener('flashy_bookings_updated', handleUpdate)
   }, [])
 
-  // Calculate stats dynamically from real stored bookings
-  const completedList = bookings.filter((b) => ['ACCEPTED', 'COMPLETED'].includes(b.status))
+  // Calculate stats dynamically from real user-scoped bookings
+  const completedList = bookings.filter((b) => ['ACCEPTED', 'COMPLETED', 'APPROVED', 'SETTLED'].includes(b.status))
   const grossEarnings = completedList.reduce((sum, b) => sum + b.total_amount, 0)
   const platformCommission = completedList.reduce(
     (sum, b) => sum + Math.round(((b.package_price || b.total_amount) * 15) / 100),
@@ -63,15 +77,9 @@ export default function PhotographerDashboardPage() {
   )
   const netEarnings = grossEarnings - platformCommission
   const pendingSettlement = bookings
-    .filter((b) => b.status === 'PHOTOS_DELIVERED')
+    .filter((b) => ['PHOTOS_DELIVERED', 'DELIVERED', 'ESCROW_LOCKED'].includes(b.status))
     .reduce((sum, b) => sum + b.total_amount, 0)
 
-  // Deduct withdrawals from net earnings for real available withdrawable balance
-  let withdrawnTotal = 0
-  try {
-    const wHistory = JSON.parse(localStorage.getItem('flashy_withdrawals') || '[]')
-    withdrawnTotal = wHistory.reduce((sum: number, item: any) => sum + (item.amount || 0), 0)
-  } catch {}
   const availableWithdrawable = Math.max(0, netEarnings - withdrawnTotal)
 
   const reviewedBookings = bookings.filter(
@@ -128,9 +136,19 @@ export default function PhotographerDashboardPage() {
             />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl font-black text-slate-900">Studio {photographerName}</h1>
-              <Badge variant="verified">Đã xác minh KYC</Badge>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl font-black text-slate-900">
+                {photographerName ? `Studio ${photographerName}` : 'Studio của bạn'}
+              </h1>
+              {isVerified ? (
+                <Badge variant="verified">Đã xác minh KYC</Badge>
+              ) : (
+                <Link href="/photographer/onboarding">
+                  <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+                    Chưa xác minh KYC
+                  </Badge>
+                </Link>
+              )}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
               {totalReviews > 0
@@ -141,10 +159,10 @@ export default function PhotographerDashboardPage() {
         </div>
 
         {/* Ready to work toggle */}
-        <div className="flex items-center gap-3 bg-slate-50 p-2.5 rounded-2xl border border-slate-200 self-start md:self-auto">
+        <div className="flex items-center gap-3 pt-3 md:pt-0 md:pl-6 border-t md:border-t-0 md:border-l border-slate-200 self-start md:self-auto">
           <div className="text-right">
             <span className="text-xs font-bold text-slate-900 block">Trạng thái nhận lịch</span>
-            <span className="text-[11px] text-emerald-600 font-semibold">
+            <span className="text-xs text-emerald-700 font-semibold">
               {readyToWork ? 'Đang bật: Sẵn sàng nhận đơn' : 'Đang tắt: Tạm nghỉ'}
             </span>
           </div>
@@ -168,7 +186,7 @@ export default function PhotographerDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
               Tổng doanh thu
             </span>
             <div className="w-8 h-8 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center">
@@ -178,12 +196,12 @@ export default function PhotographerDashboardPage() {
           <div className="text-2xl font-black text-slate-900 mb-1">
             {formatVND(stats.gross_earnings)}
           </div>
-          <p className="text-[11px] text-slate-400">{stats.total_completed} đơn hoàn tất</p>
+          <p className="text-xs text-slate-600">{stats.total_completed} đơn hoàn tất</p>
         </Card>
 
         <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
               Số dư khả dụng
             </span>
             <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -195,7 +213,7 @@ export default function PhotographerDashboardPage() {
           </div>
           <Link
             href="/photographer/withdrawals"
-            className="text-[11px] text-violet-600 font-bold hover:underline"
+            className="text-xs text-violet-700 font-bold hover:underline"
           >
             Rút tiền về ngân hàng →
           </Link>
@@ -203,22 +221,22 @@ export default function PhotographerDashboardPage() {
 
         <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
               Đang chờ duyệt 48h
             </span>
             <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-black text-amber-600 mb-1">
+          <div className="text-2xl font-black text-amber-700 mb-1">
             {formatVND(stats.pending_settlement)}
           </div>
-          <p className="text-[11px] text-slate-400">Khách đang xem & duyệt ảnh</p>
+          <p className="text-xs text-slate-600">Khách đang xem & duyệt ảnh</p>
         </Card>
 
         <Card className="rounded-3xl border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
               Hoa hồng FLASHY
             </span>
             <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
@@ -228,7 +246,7 @@ export default function PhotographerDashboardPage() {
           <div className="text-2xl font-black text-slate-700 mb-1">
             {formatVND(stats.platform_commission)}
           </div>
-          <p className="text-[11px] text-violet-600 font-semibold">Phí sàn cố định 15% (Chuẩn CP3)</p>
+          <p className="text-xs text-violet-700 font-semibold">Phí sàn cố định 15%</p>
         </Card>
       </div>
 
@@ -247,10 +265,10 @@ export default function PhotographerDashboardPage() {
         </div>
 
         {upcomingShoots.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-            <Camera className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-            <p className="font-bold text-xs text-slate-700">Chưa có buổi chụp nào sắp tới</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+          <div className="py-8 border-t border-slate-100 text-center">
+            <Camera className="w-8 h-8 text-slate-500 mx-auto mb-2" />
+            <p className="font-bold text-xs text-slate-700">Chưa có buổi chụp nào cần xử lý</p>
+            <p className="text-xs text-slate-600 mt-0.5">
               Khi khách hàng đặt lịch với bạn qua FLASHY, thông tin đơn chụp sẽ hiển thị tại đây.
             </p>
           </div>
@@ -264,10 +282,10 @@ export default function PhotographerDashboardPage() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-slate-900 text-sm">{shoot.customer_name}</span>
-                    <span className="text-[11px] text-violet-600 font-semibold bg-violet-100/60 px-2 py-0.5 rounded">
+                    <span className="text-xs text-violet-700 font-semibold bg-violet-100/60 px-2 py-0.5 rounded">
                       {shoot.package}
                     </span>
-                    <span className="font-mono text-[10px] text-slate-400">#{shoot.id}</span>
+                    <span className="font-mono text-xs text-slate-600">#{shoot.id}</span>
                   </div>
                   <p className="text-xs text-slate-600 flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />

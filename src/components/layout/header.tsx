@@ -352,8 +352,8 @@ function safeDecode(val?: string | null): string {
           <div className="flex items-center justify-between h-16 md:h-20">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="relative w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-glow-purple group-hover:scale-110 transition-transform duration-200">
-                <Camera className="w-5 h-5 text-white" />
+              <div className="relative w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-[0_2px_8px_rgba(15,23,42,0.12)] group-hover:scale-110 transition-transform duration-200">
+                <Camera className="w-5 h-5 text-white relative -left-[8.8px]" />
                 <Sparkles className="absolute -top-1 -right-1 w-3 h-3 text-amber-400" />
               </div>
               <span className={cn(
@@ -414,7 +414,7 @@ function safeDecode(val?: string | null): string {
                 >
                   <Bell className="w-5 h-5" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-background animate-pulse" />
+                    <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-background" />
                   )}
                 </button>
 
@@ -660,7 +660,7 @@ function safeDecode(val?: string | null): string {
                   </Button>
                   <Button
                     size="sm"
-                    className="bg-brand text-white hover:opacity-90 shadow-glow-purple"
+                    className="bg-brand text-white hover:opacity-90 shadow-[0_2px_8px_rgba(15,23,42,0.12)]"
                     asChild
                   >
                     <Link href="/register">Đăng ký</Link>
@@ -764,7 +764,7 @@ function getNotifIcon(type: HeaderNotification['type']) {
     case 'booking':
       return <Calendar className="w-4 h-4 text-blue-500" />
     case 'delivery':
-      return <ImageIcon className="w-4 h-4 text-violet-500" />
+      return <ImageIcon className="w-4 h-4 text-rose-600" />
     case 'payment':
       return <CreditCard className="w-4 h-4 text-emerald-500" />
     case 'review':
@@ -779,7 +779,7 @@ function getNotifIconBg(type: HeaderNotification['type']) {
     case 'booking':
       return 'bg-blue-500/10'
     case 'delivery':
-      return 'bg-violet-500/10'
+      return 'bg-rose-500/10'
     case 'payment':
       return 'bg-emerald-500/10'
     case 'review':
