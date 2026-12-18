@@ -455,7 +455,7 @@ export default function HomePage() {
   return (
     <div className="w-full">
       {/* ============ HERO SECTION ============ */}
-      <section className="relative min-h-screen flex items-center justify-center -mt-20 md:-mt-24">
+      <section className="relative min-h-screen flex flex-col md:flex-row items-center justify-center -mt-20 md:-mt-24 pt-24 pb-8 md:py-0">
         {/* Background image */}
         <div className="absolute inset-0">
           <Image
@@ -634,19 +634,19 @@ export default function HomePage() {
 
         {/* Stats strip */}
         <motion.div
-          className="absolute bottom-8 left-0 right-0"
+          className="relative z-10 w-full mt-10 md:mt-0 md:absolute md:bottom-8 md:left-0 md:right-0"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
         >
-          <div className="container mx-auto px-4 max-w-3xl">
-            <div className="grid grid-cols-4 gap-2 sm:gap-6">
+          <div className="container mx-auto px-3 sm:px-4 max-w-3xl">
+            <div className="grid grid-cols-4 gap-1.5 sm:gap-6">
               {statsDisplay.map((stat) => (
                 <div key={stat.label} className="text-center min-w-0">
-                  <div className="text-2xl md:text-3xl font-bold text-white leading-none truncate">
+                  <div className="text-2xl md:text-3xl font-bold text-white leading-none">
                     {stat.value}
                   </div>
-                  <div className="text-xs text-slate-200 mt-1 truncate">
+                  <div className="text-[11px] sm:text-xs text-slate-200 mt-1.5 leading-tight tracking-tight sm:tracking-normal">
                     {stat.label}
                   </div>
                 </div>
@@ -1105,6 +1105,7 @@ export default function HomePage() {
                       src="/flashy-coins-mascot.jpg"
                       alt="FLASHY Mascot - Coins & Voucher"
                       fill
+                      sizes="(max-width: 640px) 112px, (max-width: 768px) 128px, 144px"
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
